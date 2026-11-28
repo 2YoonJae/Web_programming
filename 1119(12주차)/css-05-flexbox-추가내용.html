@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS — Flexbox 추가 내용</title>
+<style>
+  :root{
+    --bg:#fafafa;--panel:#1e1e1e;--accent:#e6537a;--accent-dim:#e6537a26;
+    --ink:#1c1c1e;--ink-soft:#55565c;--line:#e4e4e7;--code-bg:#1e1e1e;--code-ink:#d4d4d4;
+    --warn-bg:#fff4e5;--warn-line:#f0b429;--tip-bg:#fdeef2;--tip-line:#e6537a;
+    --tag-bg:#fdeef2;--tag-line:#e6537a;--practice-bg:#eafaf0;--practice-line:#16a34a;--practice-chip:#d4f5df;--practice-ink:#0f7a38;
+    --new-bg:#eef4ff;--new-line:#4b7cff;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html, body{max-width:100%; overflow-x:hidden;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh;}
+  code, kbd, .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;}
+  nav.toc{width:280px;flex-shrink:0;background:var(--panel);color:#cccccc;position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 0 40px;}
+  nav.toc .toc-header{padding:0 24px 20px;border-bottom:1px solid #3c3c3c;margin-bottom:8px;}
+  nav.toc .toc-header .dots{display:flex;gap:6px;margin-bottom:14px;}
+  nav.toc .toc-header .dots span{width:10px;height:10px;border-radius:50%;background:#5a5a5a;}
+  nav.toc .toc-header h1{font-size:15px;font-weight:600;margin:0 0 4px;color:#fff;line-height:1.4;}
+  nav.toc .toc-header p{font-size:12px;color:#9d9d9d;margin:0;}
+  nav.toc ul{list-style:none;margin:0;padding:8px 0;}
+  nav.toc li a{display:block;padding:8px 24px;color:#cccccc;text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:background .15s, color .15s;}
+  nav.toc li a:hover{background:#2a2d2e;color:#fff;}
+  nav.toc li a.section-link{font-weight:600;color:#fff;padding-top:15px;font-size:13.5px;}
+  nav.toc li a.practice-link{color:#7fe0a3;padding-left:36px;font-size:12px;}
+  nav.toc li a:not(.section-link):not(.practice-link){padding-left:36px;color:#a8a8a8;font-size:12.5px;}
+  main{flex:1;min-width:0;padding:50px 60px 90px;max-width:960px;}
+  @media (max-width:860px){ nav.toc{width:220px;} main{padding:30px 24px 60px;} }
+  .doc-title{font-size:30px;font-weight:700;margin:0 0 10px;letter-spacing:-0.01em;}
+  .doc-sub{font-size:15px;color:var(--ink-soft);line-height:1.8;margin:0 0 24px;}
+  .supp-chip{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--accent);padding:4px 10px;border-radius:4px;letter-spacing:.04em;margin-bottom:14px;}
+  .intro-note{background:var(--new-bg);border-left:4px solid var(--new-line);border-radius:8px;padding:16px 18px;margin:18px 0 32px;font-size:14.5px;line-height:1.75;}
+  .intro-note b{color:#2a4ab8;}
+  .chapter-eyebrow{display:inline-block;font-size:12.5px;color:var(--accent);background:var(--accent-dim);padding:4px 10px;border-radius:4px;margin-bottom:12px;font-weight:600;}
+  h2{font-size:25px;font-weight:700;margin:0 0 18px;letter-spacing:-0.01em;border-bottom:2px solid var(--ink);padding-bottom:14px;}
+  h3{font-size:18px;font-weight:700;margin:26px 0 12px;color:var(--ink);}
+  h4{font-size:16px;font-weight:700;margin:20px 0 8px;color:var(--ink);}
+  p{font-size:14.5px;line-height:1.85;color:#2c2c30;margin:0 0 14px;}
+  ul, ol{font-size:15px;line-height:1.85;color:#2c2c30;padding-left:22px;margin:0 0 16px;}
+  li{margin-bottom:6px;}
+  strong{color:var(--ink); font-weight:700;}
+  .callout{border-radius:8px;padding:16px 18px;margin:18px 0 22px;font-size:14.5px;line-height:1.75;}
+  .callout p:last-child{margin-bottom:0;}
+  .callout-label{font-weight:700;font-size:13px;display:block;margin-bottom:4px;}
+  .callout.tip{background:var(--tip-bg);border-left:4px solid var(--tip-line);}
+  .callout.tip .callout-label{color:#c23763;}
+  .callout.must{background:var(--warn-bg);border-left:4px solid var(--warn-line);}
+  .callout.must .callout-label{color:#b4740e;}
+  table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:14px;}
+  th, td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);}
+  th{background:#f4f4f6;font-weight:700;color:var(--ink);font-size:13px;}
+  td{color:#3a3a3e;}
+  pre.code-block{background:var(--code-bg);color:var(--code-ink);padding:18px 20px;border-radius:8px;overflow-x:auto;max-width:100%;font-size:13.5px;line-height:1.7;margin:14px 0 20px;}
+  pre.code-block .c-prop{color:#9cdcfe;}
+  pre.code-block .c-val{color:#ce9178;}
+  pre.code-block .c-cmt{color:#6a9955;}
+  pre.code-block .c-tag{color:#569cd6;}
+  pre.code-block .c-attr{color:#9cdcfe;}
+  .tag-card{border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:12px;background:#fff;}
+  .tag-card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+  .tag-name{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:14.5px;font-weight:700;color:#c23763;background:var(--tag-bg);border:1px solid var(--tag-line);padding:3px 10px;border-radius:6px;word-break:break-word;}
+  .tag-role{font-size:12.5px;font-weight:600;color:#8a8a8e;}
+  .tag-why{font-size:14px;color:#4a4a4e;line-height:1.75;margin:0;}
+  .practice{border:1px solid #b9ecc9;background:var(--practice-bg);border-radius:12px;padding:22px 24px;margin:30px 0 44px;}
+  .practice-label{display:inline-block;font-size:12px;font-weight:700;color:var(--practice-ink);background:var(--practice-chip);padding:4px 10px;border-radius:4px;margin-bottom:10px;}
+  .practice h4{margin-top:0;font-size:18px;color:var(--practice-ink);}
+  .practice .req-list{background:#fff;border-radius:8px;padding:14px 18px 14px 34px;margin:14px 0;}
+  .practice .html-given{background:#fff;border:1px solid #e4d9c9;border-radius:8px;padding:12px 14px;margin:12px 0;}
+  .practice .html-given-label{font-size:11.5px;font-weight:700;color:#a3712f;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;display:block;}
+  .practice details{margin-top:16px;}
+  .practice summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--practice-ink);padding:10px 14px;background:#fff;border:1px solid #b9ecc9;border-radius:8px;list-style:none;}
+  .practice summary::-webkit-details-marker{display:none;}
+  .practice summary::before{content:"▸ ";}
+  .practice details[open] summary::before{content:"▾ ";}
+  .practice details[open] summary{border-radius:8px 8px 0 0;margin-bottom:0;}
+  .practice .solution-body{background:#fff;border:1px solid #b9ecc9;border-top:none;border-radius:0 0 8px 8px;padding:16px 18px;}
+  .practice .solution-body pre{margin:8px 0 0;}
+  .demo{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:16px 0 26px;}
+  .demo-css{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:12px;color:#4a4a4e;background:#f4f4f6;padding:4px 10px;border-radius:5px;margin-bottom:10px;display:inline-block;}
+  .demo .label-line{font-size:12.5px;color:#8a8a8e;margin:14px 0 6px;}
+  .fx-wrap{display:flex;gap:8px;background:#f9f9fb;border-radius:8px;padding:14px;min-height:70px;}
+  .fx-item{background:#0098ff;color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;padding:14px 18px;}
+  .fx-item.alt{background:#e6537a;}
+  .fx-item.alt2{background:#16a34a;}
+  /* 데모 변형 클래스들 */
+  .rev-row{flex-direction:row-reverse;}
+  .rev-col{flex-direction:column;min-height:180px;}
+  .rev-col2{flex-direction:column-reverse;min-height:180px;}
+  .wrap-rev{flex-wrap:wrap-reverse; min-height:120px; width:260px;}
+  .wrap-norm{flex-wrap:wrap; min-height:120px; width:260px;}
+  .flow-demo{flex-flow:row-reverse wrap;}
+  .order-demo .fx-item:nth-child(1){order:3;}
+  .order-demo .fx-item:nth-child(2){order:1;}
+  .order-demo .fx-item:nth-child(3){order:2;}
+  .self-demo{align-items:flex-start; min-height:140px;}
+  .self-demo .fx-item:nth-child(2){align-self:center;}
+  .self-demo .fx-item:nth-child(3){align-self:flex-end;}
+  .ac-demo{flex-wrap:wrap; height:220px; align-content:space-between; width:260px;}
+  .divider{border:none;border-top:1px solid var(--line);margin:36px 0;}
+  footer.doc-footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:#9a9a9e;}
+  .side-by-side{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+  @media (max-width:700px){.side-by-side{grid-template-columns:1fr;}}
+  .side-by-side .demo{margin:0;}
+</style>
+</head>
+<body>
+
+<nav class="toc">
+  <div class="toc-header">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <h1>Flexbox 추가 내용</h1>
+    <p>지난 교안에서 빠진 속성들</p>
+  </div>
+  <ul>
+    <li><a class="section-link" href="#ch1">1. 방향 뒤집기 (reverse)</a></li>
+    <li><a href="#ch1-1">row-reverse / column-reverse</a></li>
+    <li><a href="#ch1-2">wrap-reverse</a></li>
+    <li><a class="practice-link" href="#pr1">🛠 실습 1 — 메뉴 순서 뒤집기</a></li>
+
+    <li><a class="section-link" href="#ch2">2. flex-flow — 단축 속성</a></li>
+    <li><a class="practice-link" href="#pr2">🛠 실습 2 — 한 줄로 쓰기</a></li>
+
+    <li><a class="section-link" href="#ch3">3. order — 아이템 순서 바꾸기</a></li>
+    <li><a class="practice-link" href="#pr3">🛠 실습 3 — 특별 공지 맨 앞으로</a></li>
+
+    <li><a class="section-link" href="#ch4">4. align-self — 한 아이템만 예외로</a></li>
+    <li><a class="practice-link" href="#pr4">🛠 실습 4 — 프로필 가운데 맞추기</a></li>
+
+    <li><a class="section-link" href="#ch5">5. align-content — 여러 줄 정렬</a></li>
+    <li><a class="practice-link" href="#pr5">🛠 실습 5 — 태그 상자 꽉 채우기</a></li>
+
+    <li><a class="section-link" href="#ch6">6. Flexbox Froggy로 복습하기</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="supp-chip">추가 자료 · 지난 교안 보완</div>
+  <div class="doc-title">CSS — Flexbox 추가 내용</div>
+  <p class="doc-sub">
+    지난주에 배운 Flexbox 교안에서 다루지 않은 속성 다섯 가지를 보강합니다.
+    모두 <strong>Flexbox Froggy</strong> 게임에서 다루는 내용이라, 이 자료로 이해한 뒤 사이트에서 복습하면 레벨을 끝까지 깰 수 있을 거예요.
+  </p>
+  <div class="intro-note">
+    <b>이 자료에서 다루는 것</b><br>
+    ① 방향 뒤집기(<span class="mono">row-reverse</span>, <span class="mono">column-reverse</span>, <span class="mono">wrap-reverse</span>) &nbsp;·&nbsp;
+    ② <span class="mono">flex-flow</span> 단축 속성 &nbsp;·&nbsp;
+    ③ <span class="mono">order</span> &nbsp;·&nbsp;
+    ④ <span class="mono">align-self</span> &nbsp;·&nbsp;
+    ⑤ <span class="mono">align-content</span>
+  </div>
+
+  <!-- ================= 1 ================= -->
+  <section class="chapter" id="ch1">
+    <span class="chapter-eyebrow">SECTION 1</span>
+    <h2>방향 뒤집기 (reverse)</h2>
+
+    <p>지난 교안에서는 <span class="mono">flex-direction</span>의 <span class="mono">row</span>와 <span class="mono">column</span>만 썼습니다. 하지만 값이 두 개 더 있습니다. 둘 다 "뒤집기"입니다.</p>
+
+    <h3 id="ch1-1">row-reverse · column-reverse</h3>
+
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">flex-direction: row-reverse;</span><span class="tag-role">가로, 오른쪽에서 왼쪽</span></div>
+      <p class="tag-why">
+        아이템이 가로 방향으로 쌓이되 <strong>오른쪽 끝에서 시작</strong>해서 왼쪽으로 쌓입니다. HTML에 쓴 순서는 그대로인데, 화면에서 보이는 순서만 반대로 뒤집어집니다.
+      </p>
+    </div>
+
+    <div class="side-by-side">
+      <div class="demo">
+        <div class="demo-css">flex-direction: row; (기본값)</div>
+        <div class="fx-wrap">
+          <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="demo-css">flex-direction: row-reverse;</div>
+        <div class="fx-wrap rev-row">
+          <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">flex-direction: column-reverse;</span><span class="tag-role">세로, 아래에서 위로</span></div>
+      <p class="tag-why">
+        세로로 쌓이되 <strong>맨 아래에서 시작</strong>해 위로 쌓입니다. 채팅창처럼 "가장 최근 글이 아래에 오는" 화면에서 유용합니다.
+      </p>
+    </div>
+
+    <div class="side-by-side">
+      <div class="demo">
+        <div class="demo-css">flex-direction: column;</div>
+        <div class="fx-wrap rev-col">
+          <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="demo-css">flex-direction: column-reverse;</div>
+        <div class="fx-wrap rev-col2">
+          <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout must">
+      <span class="callout-label">⚠ reverse를 쓰면 주축의 "시작"이 반대로 바뀝니다</span>
+      <p>그래서 <span class="mono">justify-content: flex-start</span>가 가리키는 쪽도 반대로 바뀌어요. <span class="mono">row-reverse + flex-start</span>는 아이템을 <strong>오른쪽 끝</strong>에 붙입니다.</p>
+    </div>
+
+    <h3 id="ch1-2">wrap-reverse</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">flex-wrap: wrap-reverse;</span><span class="tag-role">줄바꿈 방향 반대로</span></div>
+      <p class="tag-why">
+        <span class="mono">wrap</span>은 아래로 줄바꿈하지만, <span class="mono">wrap-reverse</span>는 <strong>위쪽으로</strong> 줄바꿈합니다. 뒤로 넘친 아이템이 원래 아이템 <strong>위에</strong> 쌓입니다.
+      </p>
+    </div>
+
+    <div class="side-by-side">
+      <div class="demo">
+        <div class="demo-css">flex-wrap: wrap; (아래로)</div>
+        <div class="fx-wrap wrap-norm">
+          <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div><div class="fx-item">4</div><div class="fx-item alt">5</div>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="demo-css">flex-wrap: wrap-reverse; (위로)</div>
+        <div class="fx-wrap wrap-rev">
+          <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div><div class="fx-item">4</div><div class="fx-item alt">5</div>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>값</th><th>뜻</th><th>언제 쓸까?</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">row-reverse</td><td>가로, 오른쪽에서 왼쪽</td><td>아랍어처럼 오른쪽부터 읽는 레이아웃, 특정 디자인 효과</td></tr>
+        <tr><td class="mono">column-reverse</td><td>세로, 아래에서 위로</td><td>채팅창, 최신 알림을 아래에</td></tr>
+        <tr><td class="mono">wrap-reverse</td><td>줄바꿈을 위쪽으로</td><td>새로 추가되는 줄이 위에 쌓이길 원할 때</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 실습 1 -->
+    <div class="practice" id="pr1">
+      <span class="practice-label">🛠 실습 1</span>
+      <h4>메뉴 순서 오른쪽부터 보이게 하기</h4>
+      <p>아래 HTML은 그대로 두고, CSS만 추가해서 <strong>로그인·회원가입·장바구니 순서가 오른쪽에서 왼쪽으로</strong> 보이도록 만드세요. 즉, 화면에서는 "장바구니 · 회원가입 · 로그인" 순서로 보여야 합니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">HTML (제공)</span>
+<pre class="code-block"><span class="c-tag">&lt;ul</span> <span class="c-attr">class</span>=<span class="c-val">"topmenu"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;li&gt;</span>로그인<span class="c-tag">&lt;/li&gt;</span>
+  <span class="c-tag">&lt;li&gt;</span>회원가입<span class="c-tag">&lt;/li&gt;</span>
+  <span class="c-tag">&lt;li&gt;</span>장바구니<span class="c-tag">&lt;/li&gt;</span>
+<span class="c-tag">&lt;/ul&gt;</span></pre>
+      </div>
+      <div class="req-list">
+        <ul>
+          <li><span class="mono">.topmenu</span>: <span class="mono">display: flex;</span>를 켜고, 아이템 순서를 반대로</li>
+          <li>리스트 점(•) 없애기(<span class="mono">list-style: none; padding: 0;</span>), 아이템 사이 <span class="mono">gap: 20px;</span></li>
+        </ul>
+      </div>
+      <details>
+        <summary>정답 코드 보기</summary>
+        <div class="solution-body">
+<pre class="code-block"><span class="c-prop">.topmenu</span> {
+  <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+  <span class="c-prop">flex-direction</span>: <span class="c-val">row-reverse</span>;
+  <span class="c-prop">gap</span>: <span class="c-val">20px</span>;
+  <span class="c-prop">list-style</span>: <span class="c-val">none</span>;
+  <span class="c-prop">padding</span>: <span class="c-val">0</span>;
+}</pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ================= 2 ================= -->
+  <section class="chapter" id="ch2">
+    <span class="chapter-eyebrow">SECTION 2</span>
+    <h2>flex-flow — 방향과 줄바꿈을 한 줄로</h2>
+
+    <p><span class="mono">flex-direction</span>과 <span class="mono">flex-wrap</span>을 자주 함께 쓰다 보니, 두 개를 <strong>한 줄에 쓸 수 있는 단축 속성</strong>이 있습니다.</p>
+
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">flex-flow: &lt;direction&gt; &lt;wrap&gt;;</span><span class="tag-role">direction + wrap 한 줄</span></div>
+      <p class="tag-why">
+        순서는 <strong>direction → wrap</strong>이며, 띄어쓰기로 나눠 쓰면 됩니다. 두 값 중 하나만 써도 되지만, 보통은 두 개 다 쓸 때 효율적입니다.
+      </p>
+    </div>
+
+<pre class="code-block"><span class="c-cmt">/* 아래 두 코드는 완전히 같습니다 */</span>
+<span class="c-prop">.list</span> {
+  <span class="c-prop">flex-direction</span>: <span class="c-val">row-reverse</span>;
+  <span class="c-prop">flex-wrap</span>: <span class="c-val">wrap</span>;
+}
+
+<span class="c-prop">.list</span> {
+  <span class="c-prop">flex-flow</span>: <span class="c-val">row-reverse wrap</span>;
+}</pre>
+
+    <div class="demo">
+      <div class="demo-css">flex-flow: row-reverse wrap;</div>
+      <div class="fx-wrap flow-demo" style="width:280px;min-height:120px;">
+        <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div><div class="fx-item">4</div><div class="fx-item alt">5</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-label">💡 암기 꿀팁</span>
+      <p>"flow(흐름)"라는 이름 그대로, <strong>어느 방향으로 흐르는가 + 넘치면 어떻게 할 건가</strong>를 한 번에 정하는 속성입니다. 두 속성을 따로 쓰는 코드보다 한 줄이 깔끔해요.</p>
+    </div>
+
+    <!-- 실습 2 -->
+    <div class="practice" id="pr2">
+      <span class="practice-label">🛠 실습 2</span>
+      <h4>태그 상자를 한 줄 flex-flow로 쓰기</h4>
+      <p>아래 CSS는 <span class="mono">flex-direction</span>과 <span class="mono">flex-wrap</span>을 따로 쓰고 있습니다. <strong>flex-flow 한 줄</strong>로 바꿔보세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">현재 CSS</span>
+<pre class="code-block"><span class="c-prop">.tags</span> {
+  <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+  <span class="c-prop">flex-direction</span>: <span class="c-val">row</span>;
+  <span class="c-prop">flex-wrap</span>: <span class="c-val">wrap</span>;
+  <span class="c-prop">gap</span>: <span class="c-val">8px</span>;
+}</pre>
+      </div>
+      <details>
+        <summary>정답 코드 보기</summary>
+        <div class="solution-body">
+<pre class="code-block"><span class="c-prop">.tags</span> {
+  <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+  <span class="c-prop">flex-flow</span>: <span class="c-val">row wrap</span>;
+  <span class="c-prop">gap</span>: <span class="c-val">8px</span>;
+}</pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ================= 3 ================= -->
+  <section class="chapter" id="ch3">
+    <span class="chapter-eyebrow">SECTION 3</span>
+    <h2>order — 아이템 순서 바꾸기</h2>
+
+    <p>HTML을 수정하지 않고도, CSS만으로 Flex 아이템의 <strong>화면 순서</strong>를 바꿀 수 있습니다. 모바일에서 특정 요소만 맨 위로 올리고 싶을 때 특히 유용합니다.</p>
+
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">order: &lt;숫자&gt;;</span><span class="tag-role">숫자가 작을수록 먼저</span></div>
+      <p class="tag-why">
+        기본값은 <span class="mono">order: 0</span>. 숫자가 작은 쪽이 앞에 옵니다. 숫자가 같으면 HTML에 쓴 순서대로 놓입니다. 음수(-1)도 됩니다 — "이것만 맨 앞으로"라고 쓸 때 편해요.
+      </p>
+    </div>
+
+<pre class="code-block"><span class="c-cmt">/* HTML은 1·2·3 순서로 작성되어 있지만, 화면은 2·3·1로 */</span>
+<span class="c-prop">.fx-item:nth-child(1)</span> { <span class="c-prop">order</span>: <span class="c-val">3</span>; }
+<span class="c-prop">.fx-item:nth-child(2)</span> { <span class="c-prop">order</span>: <span class="c-val">1</span>; }
+<span class="c-prop">.fx-item:nth-child(3)</span> { <span class="c-prop">order</span>: <span class="c-val">2</span>; }</pre>
+
+    <div class="demo">
+      <div class="demo-css">1번은 뒤로, 2번이 맨 앞, 3번이 가운데</div>
+      <div class="fx-wrap order-demo">
+        <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div>
+      </div>
+    </div>
+
+    <div class="callout must">
+      <span class="callout-label">⚠ 주의 — 접근성 측면</span>
+      <p>order는 <strong>화면에 보이는 순서</strong>만 바꾸고, 스크린 리더 같은 보조 기기는 여전히 <strong>HTML 순서대로 읽습니다</strong>. 그러므로 "읽는 순서가 중요한 콘텐츠"의 순서는 HTML에서 바르게 작성하고, order는 레이아웃 조정에만 쓰는 게 좋습니다.</p>
+    </div>
+
+    <!-- 실습 3 -->
+    <div class="practice" id="pr3">
+      <span class="practice-label">🛠 실습 3</span>
+      <h4>"특별 공지"를 맨 앞으로 보내기</h4>
+      <p>아래 HTML에서 <strong>HTML은 그대로 두고</strong>, CSS만 추가해 <span class="mono">.special</span> 카드를 맨 앞으로 보내세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">HTML (제공)</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"notices"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;div&gt;</span>공지 1<span class="c-tag">&lt;/div&gt;</span>
+  <span class="c-tag">&lt;div&gt;</span>공지 2<span class="c-tag">&lt;/div&gt;</span>
+  <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"special"</span><span class="c-tag">&gt;</span>⭐ 특별 공지<span class="c-tag">&lt;/div&gt;</span>
+  <span class="c-tag">&lt;div&gt;</span>공지 3<span class="c-tag">&lt;/div&gt;</span>
+<span class="c-tag">&lt;/div&gt;</span></pre>
+      </div>
+      <details>
+        <summary>정답 코드 보기</summary>
+        <div class="solution-body">
+<pre class="code-block"><span class="c-prop">.notices</span> {
+  <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+  <span class="c-prop">gap</span>: <span class="c-val">10px</span>;
+}
+<span class="c-prop">.special</span> {
+  <span class="c-prop">order</span>: <span class="c-val">-1</span>;  <span class="c-cmt">/* 기본값 0보다 작으므로 맨 앞으로 */</span>
+}</pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ================= 4 ================= -->
+  <section class="chapter" id="ch4">
+    <span class="chapter-eyebrow">SECTION 4</span>
+    <h2>align-self — 한 아이템만 예외로 정렬</h2>
+
+    <p>지난 교안에서 짧은 콜아웃으로만 소개했던 속성입니다. 자세히 보겠습니다.</p>
+
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">align-self: &lt;값&gt;;</span><span class="tag-role">아이템 하나만 교차축 정렬 덮어쓰기</span></div>
+      <p class="tag-why">
+        부모에 <span class="mono">align-items</span>로 전체 교차축 정렬을 걸고, <strong>특정 아이템 하나만 다르게</strong> 정렬하고 싶을 때 그 아이템 자체에 <span class="mono">align-self</span>를 씁니다. 값은 <span class="mono">align-items</span>와 동일합니다.
+      </p>
+    </div>
+
+    <table>
+      <thead><tr><th>값</th><th>동작</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">auto</td><td>기본값 — 부모의 <span class="mono">align-items</span>를 그대로 따름</td></tr>
+        <tr><td class="mono">flex-start</td><td>교차축 시작 쪽에 붙임</td></tr>
+        <tr><td class="mono">flex-end</td><td>교차축 끝 쪽에 붙임</td></tr>
+        <tr><td class="mono">center</td><td>교차축 가운데</td></tr>
+        <tr><td class="mono">stretch</td><td>교차축 전체로 늘림</td></tr>
+        <tr><td class="mono">baseline</td><td>글자의 기준선에 맞춤</td></tr>
+      </tbody>
+    </table>
+
+<pre class="code-block"><span class="c-prop">.wrap</span> {
+  <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+  <span class="c-prop">align-items</span>: <span class="c-val">flex-start</span>;  <span class="c-cmt">/* 전체는 위쪽 정렬 */</span>
+}
+<span class="c-prop">.wrap .fx-item:nth-child(2)</span> {
+  <span class="c-prop">align-self</span>: <span class="c-val">center</span>;       <span class="c-cmt">/* 2번만 가운데 */</span>
+}
+<span class="c-prop">.wrap .fx-item:nth-child(3)</span> {
+  <span class="c-prop">align-self</span>: <span class="c-val">flex-end</span>;     <span class="c-cmt">/* 3번만 아래쪽 */</span>
+}</pre>
+
+    <div class="demo">
+      <div class="demo-css">1번은 위, 2번은 가운데, 3번은 아래</div>
+      <div class="fx-wrap self-demo">
+        <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div>
+      </div>
+    </div>
+
+    <!-- 실습 4 -->
+    <div class="practice" id="pr4">
+      <span class="practice-label">🛠 실습 4</span>
+      <h4>프로필 사진만 가운데 세로 정렬</h4>
+      <p>헤더 안에 아이콘 · 글자 · 프로필 사진이 가로로 나열되어 있습니다. 전체는 위에 붙이되, <strong>프로필 사진만 세로 가운데</strong>에 오도록 하세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">HTML (제공)</span>
+<pre class="code-block"><span class="c-tag">&lt;header</span> <span class="c-attr">class</span>=<span class="c-val">"top"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"logo"</span><span class="c-tag">&gt;</span>🏠<span class="c-tag">&lt;/div&gt;</span>
+  <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"notice"</span><span class="c-tag">&gt;</span>오늘 공지가 2건 있습니다.<span class="c-tag">&lt;/div&gt;</span>
+  <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"avatar"</span><span class="c-tag">&gt;</span>😀<span class="c-tag">&lt;/div&gt;</span>
+<span class="c-tag">&lt;/header&gt;</span></pre>
+      </div>
+      <div class="req-list">
+        <ul>
+          <li><span class="mono">.top</span>: <span class="mono">display: flex; align-items: flex-start; gap: 16px; height: 120px;</span></li>
+          <li>프로필만 세로 가운데</li>
+        </ul>
+      </div>
+      <details>
+        <summary>정답 코드 보기</summary>
+        <div class="solution-body">
+<pre class="code-block"><span class="c-prop">.top</span> {
+  <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+  <span class="c-prop">align-items</span>: <span class="c-val">flex-start</span>;
+  <span class="c-prop">gap</span>: <span class="c-val">16px</span>;
+  <span class="c-prop">height</span>: <span class="c-val">120px</span>;
+}
+<span class="c-prop">.avatar</span> {
+  <span class="c-prop">align-self</span>: <span class="c-val">center</span>;
+}</pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ================= 5 ================= -->
+  <section class="chapter" id="ch5">
+    <span class="chapter-eyebrow">SECTION 5</span>
+    <h2>align-content — 여러 줄 정렬</h2>
+
+    <p>이 속성은 <strong>줄바꿈(wrap)이 일어났을 때만</strong> 효과가 있습니다. 여러 줄이 생겼을 때, 그 <strong>줄들을 통째로</strong> 교차축 기준으로 어떻게 배치할지 정합니다.</p>
+
+    <div class="callout tip">
+      <span class="callout-label">💡 align-items 와 다른 점</span>
+      <p><span class="mono">align-items</span>는 <strong>한 줄 안에서 아이템을</strong> 정렬하고, <span class="mono">align-content</span>는 <strong>여러 줄 전체를</strong> 정렬합니다. 한 줄만 있을 때는 <span class="mono">align-content</span>가 효과가 없어요.</p>
+    </div>
+
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">align-content: &lt;값&gt;;</span><span class="tag-role">여러 줄을 교차축 기준으로 묶어 정렬</span></div>
+      <p class="tag-why">값 종류는 <span class="mono">justify-content</span>와 거의 같아요: <span class="mono">flex-start</span>, <span class="mono">flex-end</span>, <span class="mono">center</span>, <span class="mono">space-between</span>, <span class="mono">space-around</span>, <span class="mono">space-evenly</span>, <span class="mono">stretch</span>(기본값).</p>
+    </div>
+
+<pre class="code-block"><span class="c-prop">.chips</span> {
+  <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+  <span class="c-prop">flex-wrap</span>: <span class="c-val">wrap</span>;
+  <span class="c-prop">height</span>: <span class="c-val">220px</span>;             <span class="c-cmt">/* 교차축에 여유가 있어야 효과가 보임 */</span>
+  <span class="c-prop">align-content</span>: <span class="c-val">space-between</span>; <span class="c-cmt">/* 위·아래 끝에 줄을 붙이고 사이는 균등 */</span>
+}</pre>
+
+    <div class="demo">
+      <div class="demo-css">높이 220px · wrap · align-content: space-between</div>
+      <div class="fx-wrap ac-demo">
+        <div class="fx-item">1</div><div class="fx-item alt">2</div><div class="fx-item alt2">3</div><div class="fx-item">4</div><div class="fx-item alt">5</div><div class="fx-item alt2">6</div>
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>이 상황</th><th>이 속성을 쓴다</th></tr></thead>
+      <tbody>
+        <tr><td>한 줄 안에서 아이템들을 교차축 기준 가운데</td><td class="mono">align-items: center;</td></tr>
+        <tr><td>여러 줄이 wrap된 상태에서 줄 전체를 교차축 가운데</td><td class="mono">align-content: center;</td></tr>
+        <tr><td>한 아이템만 교차축 다르게</td><td class="mono">align-self: … ;</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 실습 5 -->
+    <div class="practice" id="pr5">
+      <span class="practice-label">🛠 실습 5</span>
+      <h4>태그 상자를 위·아래 끝에 균등 배치</h4>
+      <p>높이가 정해진 상자 안에 여러 개의 태그가 wrap된 상태입니다. <strong>태그 줄들이 상자의 위·아래 끝을 꽉 채우고 사이 간격도 균등</strong>하게 들어가도록 만드세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">HTML (제공)</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"tags"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;span&gt;</span>디자인<span class="c-tag">&lt;/span&gt;</span>
+  <span class="c-tag">&lt;span&gt;</span>캘리그래피<span class="c-tag">&lt;/span&gt;</span>
+  <span class="c-tag">&lt;span&gt;</span>포토샵<span class="c-tag">&lt;/span&gt;</span>
+  <span class="c-tag">&lt;span&gt;</span>일러스트레이션<span class="c-tag">&lt;/span&gt;</span>
+  <span class="c-tag">&lt;span&gt;</span>타이포그래피<span class="c-tag">&lt;/span&gt;</span>
+  <span class="c-tag">&lt;span&gt;</span>브랜딩<span class="c-tag">&lt;/span&gt;</span>
+<span class="c-tag">&lt;/div&gt;</span></pre>
+      </div>
+      <div class="req-list">
+        <ul>
+          <li><span class="mono">.tags</span>: 너비 240px, 높이 220px, 안쪽 여백 14px, 테두리 1px solid #e4e4e7, 모서리 10px</li>
+          <li>태그를 wrap으로 줄바꿈</li>
+          <li>줄 전체를 위·아래 끝에 균등 분배</li>
+          <li>태그 하나하나: 배경 #fdeef2, 모서리 20px, 안쪽 여백 6px 14px</li>
+        </ul>
+      </div>
+      <details>
+        <summary>정답 코드 보기</summary>
+        <div class="solution-body">
+<pre class="code-block"><span class="c-prop">.tags</span> {
+  <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+  <span class="c-prop">flex-wrap</span>: <span class="c-val">wrap</span>;
+  <span class="c-prop">align-content</span>: <span class="c-val">space-between</span>;
+  <span class="c-prop">gap</span>: <span class="c-val">6px</span>;
+  <span class="c-prop">width</span>: <span class="c-val">240px</span>;
+  <span class="c-prop">height</span>: <span class="c-val">220px</span>;
+  <span class="c-prop">padding</span>: <span class="c-val">14px</span>;
+  <span class="c-prop">border</span>: <span class="c-val">1px solid #e4e4e7</span>;
+  <span class="c-prop">border-radius</span>: <span class="c-val">10px</span>;
+}
+<span class="c-prop">.tags span</span> {
+  <span class="c-prop">background</span>: <span class="c-val">#fdeef2</span>;
+  <span class="c-prop">border-radius</span>: <span class="c-val">20px</span>;
+  <span class="c-prop">padding</span>: <span class="c-val">6px 14px</span>;
+  <span class="c-prop">font-size</span>: <span class="c-val">13px</span>;
+}</pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ================= 6 ================= -->
+  <section class="chapter" id="ch6">
+    <span class="chapter-eyebrow">SECTION 6</span>
+    <h2>Flexbox Froggy로 복습하기</h2>
+
+    <p>이 자료 내용을 모두 이해했다면, 이제 게임으로 실력을 점검할 차례입니다.</p>
+
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name" style="background:#d4f5df;border-color:#16a34a;color:#0f7a38;">flexboxfroggy.com</span><span class="tag-role">무료 · 24레벨 · 한국어 지원</span></div>
+      <p class="tag-why">
+        개구리를 연잎 위로 옮기면서 Flexbox 속성을 익히는 게임입니다. 지금까지 배운 모든 속성이 등장합니다. 레벨을 끝까지 깨 보세요.
+      </p>
+    </div>
+
+    <h3>레벨별로 어떤 속성을 다루나</h3>
+    <table>
+      <thead><tr><th>레벨</th><th>속성</th><th>어디서 배웠나</th></tr></thead>
+      <tbody>
+        <tr><td>1–3</td><td class="mono">justify-content</td><td>지난 교안 섹션 2</td></tr>
+        <tr><td>4–6</td><td class="mono">align-items</td><td>지난 교안 섹션 3</td></tr>
+        <tr><td>7–8</td><td class="mono">flex-direction</td><td>지난 교안 섹션 1 + <b>이 자료 섹션 1 (reverse)</b></td></tr>
+        <tr><td>9–10</td><td class="mono">order</td><td><b>이 자료 섹션 3</b></td></tr>
+        <tr><td>11</td><td class="mono">align-self</td><td><b>이 자료 섹션 4</b></td></tr>
+        <tr><td>12–14</td><td class="mono">flex-wrap</td><td>지난 교안 섹션 4 + <b>이 자료 섹션 1 (wrap-reverse)</b></td></tr>
+        <tr><td>15</td><td class="mono">flex-flow</td><td><b>이 자료 섹션 2</b></td></tr>
+        <tr><td>16–17</td><td class="mono">align-content</td><td><b>이 자료 섹션 5</b></td></tr>
+        <tr><td>18–24</td><td colspan="2">여러 속성을 섞어서 쓰는 종합 문제. 힘내서 끝까지!</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout tip">
+      <span class="callout-label">💡 막힐 때는</span>
+      <p>이 자료의 해당 섹션으로 돌아와서 <strong>속성이 어느 방향·어느 범위에 작용</strong>하는지 그림과 함께 다시 확인해 보세요. "속성을 외우는" 것보다 "언제 어떤 걸 쓰는지 아는" 게 훨씬 중요합니다.</p>
+    </div>
+
+    <h3>속성 한 줄 요약표</h3>
+    <table>
+      <thead><tr><th>속성</th><th>적용 대상</th><th>한 줄 요약</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">display: flex</td><td>컨테이너</td><td>Flexbox 켜기 (가로로 나란히)</td></tr>
+        <tr><td class="mono">flex-direction</td><td>컨테이너</td><td>주축 방향 (row / column / <b>reverse</b>)</td></tr>
+        <tr><td class="mono">flex-wrap</td><td>컨테이너</td><td>줄바꿈 (nowrap / wrap / <b>wrap-reverse</b>)</td></tr>
+        <tr><td class="mono">flex-flow</td><td>컨테이너</td><td>direction + wrap 단축</td></tr>
+        <tr><td class="mono">justify-content</td><td>컨테이너</td><td>주축 정렬</td></tr>
+        <tr><td class="mono">align-items</td><td>컨테이너</td><td>교차축 정렬 (한 줄)</td></tr>
+        <tr><td class="mono">align-content</td><td>컨테이너</td><td>교차축 정렬 (여러 줄 전체)</td></tr>
+        <tr><td class="mono">gap</td><td>컨테이너</td><td>아이템 사이 간격</td></tr>
+        <tr><td class="mono">order</td><td>아이템</td><td>화면 순서 바꾸기 (숫자 작을수록 앞)</td></tr>
+        <tr><td class="mono">align-self</td><td>아이템</td><td>한 아이템만 교차축 다르게</td></tr>
+        <tr><td class="mono">flex-grow</td><td>아이템</td><td>남는 공간 비율로 차지</td></tr>
+        <tr><td class="mono">flex-shrink</td><td>아이템</td><td>공간 부족할 때 줄어드는 비율</td></tr>
+        <tr><td class="mono">flex-basis</td><td>아이템</td><td>기본 크기</td></tr>
+        <tr><td class="mono">flex</td><td>아이템</td><td>grow + shrink + basis 단축</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="doc-footer">
+    CSS — Flexbox 추가 내용 · 지난 교안 보완용<br>
+    대림대학교 소프트웨어학부 · 2학년 웹페이지 제작
+  </footer>
+</main>
+
+</body>
+</html>

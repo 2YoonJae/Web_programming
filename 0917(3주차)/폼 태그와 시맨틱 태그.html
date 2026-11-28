@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML — 폼 태그와 시맨틱 태그</title>
+<style>
+  :root{
+    --bg:#fafafa;
+    --panel:#1e1e1e;
+    --accent:#0098ff;
+    --accent-dim:#0098ff33;
+    --ink:#1c1c1e;
+    --ink-soft:#55565c;
+    --line:#e4e4e7;
+    --code-bg:#1e1e1e;
+    --code-ink:#d4d4d4;
+    --warn-bg:#fff4e5;
+    --warn-line:#f0b429;
+    --tip-bg:#e8f4ff;
+    --tip-line:#0098ff;
+    --tag-bg:#eef7ff;
+    --tag-line:#0098ff;
+    --practice-bg:#eafaf0;
+    --practice-line:#16a34a;
+    --practice-chip:#d4f5df;
+    --practice-ink:#0f7a38;
+    --be-bg:#f4eeff;
+    --be-line:#8b5cf6;
+    --be-ink:#6d28d9;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html, body{max-width:100%; overflow-x:hidden;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    display:flex;
+    min-height:100vh;
+  }
+  code, kbd, .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;}
+
+  nav.toc{
+    width:280px;flex-shrink:0;background:var(--panel);color:#cccccc;
+    position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 0 40px;
+  }
+  nav.toc .toc-header{padding:0 24px 20px;border-bottom:1px solid #3c3c3c;margin-bottom:8px;}
+  nav.toc .toc-header .dots{display:flex;gap:6px;margin-bottom:14px;}
+  nav.toc .toc-header .dots span{width:10px;height:10px;border-radius:50%;background:#5a5a5a;}
+  nav.toc .toc-header h1{font-size:15px;font-weight:600;margin:0 0 4px;color:#fff;line-height:1.4;}
+  nav.toc .toc-header p{font-size:12px;color:#9d9d9d;margin:0;}
+  nav.toc ul{list-style:none;margin:0;padding:8px 0;}
+  nav.toc li a{display:block;padding:8px 24px;color:#cccccc;text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:background .15s, color .15s;}
+  nav.toc li a:hover{background:#2a2d2e;color:#fff;}
+  nav.toc li a.section-link{font-weight:600;color:#fff;padding-top:15px;font-size:13.5px;}
+  nav.toc li a.practice-link{color:#7fe0a3;padding-left:36px;font-size:12px;}
+  nav.toc li a:not(.section-link):not(.practice-link){padding-left:36px;color:#a8a8a8;font-size:12.5px;}
+
+  main{flex:1;min-width:0;width:100%;max-width:900px;padding:56px 64px 120px;}
+  .doc-title{font-size:32px;font-weight:700;letter-spacing:-0.02em;margin:0 0 10px;}
+  .doc-sub{font-size:16px;color:var(--ink-soft);margin:0 0 48px;line-height:1.6;}
+  section.chapter{margin-bottom:56px;padding-top:24px;}
+  section.chapter:first-of-type{padding-top:0;}
+  .chapter-eyebrow{display:inline-block;font-size:12.5px;color:var(--accent);background:var(--accent-dim);padding:4px 10px;border-radius:4px;margin-bottom:12px;font-weight:600;}
+  h2{font-size:25px;font-weight:700;margin:0 0 18px;letter-spacing:-0.01em;border-bottom:2px solid var(--ink);padding-bottom:14px;}
+  h3{font-size:18.5px;font-weight:700;margin:32px 0 12px;color:var(--ink);}
+  h4{font-size:15.5px;font-weight:700;margin:18px 0 8px;color:var(--ink);}
+  p{font-size:15px;line-height:1.85;color:#2c2c30;margin:0 0 14px;}
+  ul, ol{font-size:15px;line-height:1.85;color:#2c2c30;padding-left:22px;margin:0 0 16px;}
+  li{margin-bottom:6px;}
+  li ul, li ol{margin-top:6px;}
+  strong{color:var(--ink); font-weight:700;}
+
+  kbd{display:inline-block;background:#f2f2f4;border:1px solid #d3d3d8;border-bottom-width:2px;border-radius:5px;padding:2.5px 7px;font-size:12.5px;color:#1c1c1e;font-weight:600;white-space:nowrap;}
+
+  .callout{border-radius:8px;padding:16px 18px;margin:18px 0 22px;font-size:14.5px;line-height:1.75;}
+  .callout p:last-child{margin-bottom:0;}
+  .callout-label{font-weight:700;font-size:13px;display:block;margin-bottom:4px;}
+  .callout.tip{background:var(--tip-bg);border-left:4px solid var(--tip-line);}
+  .callout.tip .callout-label{color:#0072cc;}
+  .callout.must{background:var(--warn-bg);border-left:4px solid var(--warn-line);}
+  .callout.must .callout-label{color:#b4740e;}
+  .callout.backend{background:var(--be-bg);border-left:4px solid var(--be-line);}
+  .callout.backend .callout-label{color:var(--be-ink);}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:14px;}
+  th, td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);}
+  th{background:#f4f4f6;font-weight:700;color:var(--ink);font-size:13px;}
+  td{color:#3a3a3e;}
+
+  .step-list{counter-reset:step;list-style:none;padding-left:0;}
+  .step-list > li{position:relative;padding:2px 0 2px 38px;margin-bottom:14px;counter-increment:step;}
+  .step-list > li::before{content:counter(step);position:absolute;left:0;top:0;width:26px;height:26px;background:var(--ink);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+
+  .path{display:inline-block;background:var(--code-bg);color:var(--code-ink);padding:2px 8px;border-radius:4px;font-size:13px;}
+
+  pre.code-block{
+    background:var(--code-bg);color:var(--code-ink);padding:18px 20px;border-radius:8px;
+    overflow-x:auto;max-width:100%;font-size:13.5px;line-height:1.7;margin:14px 0 20px;
+  }
+  pre.code-block .c-tag{color:#569cd6;}
+  pre.code-block .c-attr{color:#9cdcfe;}
+  pre.code-block .c-val{color:#ce9178;}
+  pre.code-block .c-txt{color:#d4d4d4;}
+  pre.code-block .c-cmt{color:#6a9955;}
+
+  .tag-card{border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:12px;background:#fff;}
+  .tag-card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+  .tag-name{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:14.5px;font-weight:700;color:#0072cc;background:var(--tag-bg);border:1px solid var(--tag-line);padding:3px 10px;border-radius:6px;word-break:break-word;}
+  .tag-role{font-size:12.5px;font-weight:600;color:#8a8a8e;}
+  .tag-why{font-size:14px;color:#4a4a4e;line-height:1.75;margin:0;}
+  .tag-why strong{color:var(--ink);}
+  .tag-why + .tag-why{margin-top:8px;}
+
+  .practice{border:1px solid #b9ecc9;background:var(--practice-bg);border-radius:12px;padding:22px 24px;margin:30px 0 44px;}
+  .practice-label{display:inline-block;font-size:12px;font-weight:700;color:var(--practice-ink);background:var(--practice-chip);padding:4px 10px;border-radius:4px;margin-bottom:10px;}
+  .practice h4{margin-top:0;font-size:18px;color:var(--practice-ink);}
+  .practice .req-list{background:#fff;border-radius:8px;padding:14px 18px 14px 34px;margin:14px 0;}
+  .practice .req-list li{margin-bottom:5px;}
+  .practice details{margin-top:16px;}
+  .practice summary{
+    cursor:pointer;font-weight:700;font-size:14px;color:var(--practice-ink);
+    padding:10px 14px;background:#fff;border:1px solid #b9ecc9;border-radius:8px;list-style:none;
+  }
+  .practice summary::-webkit-details-marker{display:none;}
+  .practice summary::before{content:"▸ ";}
+  .practice details[open] summary::before{content:"▾ ";}
+  .practice details[open] summary{border-radius:8px 8px 0 0;margin-bottom:0;}
+  .practice .solution-body{background:#fff;border:1px solid #b9ecc9;border-top:none;border-radius:0 0 8px 8px;padding:16px 18px;}
+  .practice .solution-body pre{margin:8px 0 0;}
+
+  /* 시맨틱 레이아웃 다이어그램 */
+  .layout-diagram{border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin:20px 0 26px;font-size:13px;font-weight:700;}
+  .layout-diagram > div{padding:12px 16px;border-bottom:2px dashed #c7c7cc;}
+  .layout-diagram > div:last-child{border-bottom:none;}
+  .ld-header{background:#dceeff;color:#0057a3;}
+  .ld-nav{background:#e9f5ff;color:#0072cc;}
+  .ld-main{background:#fff;padding:0 !important;}
+  .ld-main-inner{display:flex;}
+  .ld-section{flex:1;background:#fff8e6;color:#8a6100;padding:14px 16px;}
+  .ld-aside{width:34%;background:#fdeaea;color:#a3260c;padding:14px 16px;border-left:2px dashed #c7c7cc;}
+  .ld-footer{background:#eeeeee;color:#4a4a4e;}
+
+  .divider{border:none;border-top:1px solid var(--line);margin:36px 0;}
+  footer.doc-footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:#9a9a9e;}
+
+  @media (max-width: 860px){
+    nav.toc{display:none;}
+    main{padding:40px 24px 100px;}
+  }
+  @media (max-width: 640px){
+    main{padding:28px 18px 80px;}
+    .doc-title{font-size:24px;}
+    .doc-sub{font-size:14.5px;margin-bottom:34px;}
+    h2{font-size:19px;padding-bottom:10px;}
+    h3{font-size:16px;margin:26px 0 10px;}
+    p, ul, ol{font-size:14px;}
+    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:12.5px;}
+    th, td{padding:8px 10px;white-space:normal;}
+    kbd{font-size:11px;padding:2px 5px;}
+    pre.code-block{white-space:pre-wrap;word-break:break-word;font-size:12px;padding:14px 14px;}
+    .tag-card{padding:13px 14px;}
+    .tag-name{font-size:13px;}
+    .practice{padding:16px 16px;}
+    .ld-main-inner{flex-direction:column;}
+    .ld-aside{width:100%;border-left:none;border-top:2px dashed #c7c7cc;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="toc">
+  <div class="toc-header">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <h1>HTML — 폼 &amp; 시맨틱 태그</h1>
+    <p>입력받는 화면부터 구조적인 페이지까지</p>
+  </div>
+  <ul>
+    <li><a class="section-link" href="#ch1">1. 폼(form)이 하는 일</a></li>
+    <li><a href="#ch1-1">form 태그와 action</a></li>
+    <li><a href="#ch1-2">method — GET vs POST</a></li>
+    <li><a href="#ch1-3">name 속성 — 서버가 받는 key</a></li>
+    <li><a href="#ch1-4">표기법 (Naming Convention)</a></li>
+
+    <li><a class="section-link" href="#ch2">2. 입력 요소 input</a></li>
+    <li><a href="#ch2-1">텍스트 계열</a></li>
+    <li><a href="#ch2-2">선택 계열 (checkbox·radio)</a></li>
+    <li><a href="#ch2-3">파일 업로드</a></li>
+    <li><a href="#ch2-4">버튼 계열</a></li>
+    <li><a class="practice-link" href="#pr1">🛠 실습 — 로그인 폼</a></li>
+
+    <li><a class="section-link" href="#ch3">3. label · textarea · select</a></li>
+    <li><a href="#ch3-1">label과 접근성</a></li>
+    <li><a href="#ch3-2">textarea</a></li>
+    <li><a href="#ch3-3">select / option</a></li>
+    <li><a class="practice-link" href="#pr2">🛠 실습 — 회원가입 폼</a></li>
+
+    <li><a class="section-link" href="#ch4">4. 유효성 검사 속성</a></li>
+    <li><a href="#ch4-1">required · placeholder · pattern</a></li>
+    <li><a href="#ch4-2">fieldset / legend</a></li>
+
+    <li><a class="section-link" href="#ch5">5. 시맨틱 태그</a></li>
+    <li><a href="#ch5-1">시맨틱이란</a></li>
+    <li><a href="#ch5-2">header / nav</a></li>
+    <li><a href="#ch5-3">main / section / article</a></li>
+    <li><a href="#ch5-4">aside / footer</a></li>
+    <li><a href="#ch5-5">div와의 차이</a></li>
+    <li><a class="practice-link" href="#pr3">🛠 실습 — 시맨틱 레이아웃 짜기</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="doc-title">HTML — 폼 태그와 시맨틱 태그</div>
+  <p class="doc-sub">
+    이번 시간은 두 개의 큰 주제를 다룹니다. 하나는 사용자의 입력을 받아 <strong>서버로 전달하는 폼(form)</strong>이고,
+    다른 하나는 페이지를 <strong>의미 있는 구조로 짜는 시맨틱 태그</strong>입니다. 백엔드 작업과 맞닿아 있는 부분이 많은 만큼, 화면에 보이는 모양뿐 아니라
+    이 데이터가 실제로 어떻게 서버까지 전달되는지도 함께 짚어갑니다.
+  </p>
+
+  <!-- ================= 1 ================= -->
+  <section class="chapter" id="ch1">
+    <span class="chapter-eyebrow">SECTION 1</span>
+    <h2>폼(form)이 하는 일</h2>
+    <p>
+      폼은 이름, 비밀번호, 검색어처럼 <strong>사용자가 입력한 내용을 모아서 서버로 보내는 통로</strong>입니다.
+      지금까지 배운 태그들이 '보여주기' 위한 것이었다면, 폼은 처음으로 등장하는 <strong>'서버와 주고받기' 위한 태그</strong>입니다.
+    </p>
+
+    <h3 id="ch1-1">form 태그와 action</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;form action="..." method="..."&gt;</span><span class="tag-role">입력 영역 전체를 감싸는 태그</span></div>
+      <p class="tag-why">
+        폼에 포함될 입력 요소들을 전부 감싸는 태그입니다. <span class="mono">action</span> 속성에는 <strong>이 폼의 데이터를 받을 서버 주소(엔드포인트)</strong>를 적습니다.
+        예를 들어 <span class="mono">action="/login"</span>이라고 적으면, 폼 제출 시 그 데이터가 서버의 <span class="mono">/login</span> 경로로 전달됩니다. 지금 단계에서는 아직 실제로 연결된 서버가 없으니 빈 값이나 예시 경로로 남겨둬도 괜찮습니다.
+      </p>
+    </div>
+
+    <h3 id="ch1-2">method — GET vs POST</h3>
+    <p><span class="mono">method</span> 속성은 데이터를 <strong>어떤 방식으로</strong> 서버에 보낼지 정합니다. 백엔드 작업을 함께 하게 된다면 이 둘의 차이는 정확히 알아둬야 합니다.</p>
+    <table>
+      <tr><th></th><th>GET</th><th>POST</th></tr>
+      <tr><td><strong>데이터 위치</strong></td><td>URL 뒤에 붙어서 전송 (<span class="mono">?key=value</span>)</td><td>눈에 보이지 않는 요청 본문(body)에 담겨 전송</td></tr>
+      <tr><td><strong>데이터 노출</strong></td><td>주소창에 그대로 노출됨</td><td>주소창에 노출되지 않음</td></tr>
+      <tr><td><strong>용량 제한</strong></td><td>URL 길이 제한으로 적은 양만 가능</td><td>비교적 큰 데이터도 전송 가능</td></tr>
+      <tr><td><strong>주로 쓰는 경우</strong></td><td>검색, 목록 조회처럼 '조회'하는 요청</td><td>로그인, 회원가입처럼 '저장·변경'이 필요하거나 민감한 데이터를 다루는 요청</td></tr>
+    </table>
+    <div class="callout backend">
+      <span class="callout-label">🔧 백엔드 연동 관점</span>
+      <p>
+        비밀번호처럼 민감한 정보는 주소창에 그대로 노출되는 <span class="mono">GET</span>으로 보내면 안 됩니다. 로그인·회원가입 폼은 반드시 <span class="mono">method="post"</span>로 작성합니다.
+        반대로 검색창처럼 결과 페이지 주소를 <strong>공유하거나 북마크할 수 있어야 하는 경우</strong>에는 <span class="mono">GET</span>이 더 적합합니다 (예: <span class="mono">search.html?q=키워드</span>).
+      </p>
+    </div>
+
+    <h3 id="ch1-3">name 속성 — 서버가 받는 key</h3>
+    <p>
+      폼 안의 입력 요소 하나하나는 <span class="mono">name</span> 속성을 가져야 의미가 있습니다. 사용자가 입력한 <strong>값(value)</strong>이 서버로 전달될 때,
+      <span class="mono">name</span> 속성 값이 그 데이터의 <strong>이름(key)</strong>이 되기 때문입니다.
+    </p>
+    <pre class="code-block"><span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"text"</span> <span class="c-attr">name=</span><span class="c-val">"userId"</span><span class="c-tag">&gt;</span>
+<span class="c-cmt">&lt;!-- 사용자가 "damLee"를 입력하고 제출하면 서버는 userId=damLee 라는 데이터를 받습니다 --&gt;</span></pre>
+    <div class="callout backend">
+      <span class="callout-label">🔧 백엔드 연동 관점</span>
+      <p>
+        서버 코드(예: <span class="mono">req.body.userId</span>, <span class="mono">request.POST['userId']</span> 등)에서는 정확히 이 <span class="mono">name</span> 값으로 데이터를 꺼내게 됩니다.
+        즉 <span class="mono">name</span>을 빼먹으면 화면에는 입력창이 멀쩡히 보여도 <strong>서버는 그 값을 아예 받을 수 없습니다.</strong> id는 화면(CSS/JS)에서 요소를 가리킬 때 쓰고, name은 서버로 데이터를 보낼 때 쓴다는 것을 구분해서 기억해두면 좋습니다.
+      </p>
+    </div>
+
+    <h3 id="ch1-4">표기법 (Naming Convention)</h3>
+    <p>
+      <span class="mono">name</span>, <span class="mono">id</span>, class명처럼 여러 단어를 이어 붙여 하나의 이름을 지어야 하는 경우가 많습니다. 이때 띄어쓰기를 쓸 수 없기 때문에, 단어 사이를 어떻게 구분할지 정해둔 <strong>표기법(Naming Convention)</strong>을 따릅니다.
+    </p>
+    <table>
+      <tr><th>표기법</th><th>규칙</th><th>예시</th></tr>
+      <tr><td><strong>camelCase</strong><br><span class="mono">카멜케이스</span></td><td>첫 단어는 소문자, 이후 단어의 첫 글자만 대문자</td><td><span class="mono">userEmail</span></td></tr>
+      <tr><td><strong>PascalCase</strong><br><span class="mono">파스칼케이스</span></td><td>모든 단어의 첫 글자를 대문자로</td><td><span class="mono">UserEmail</span></td></tr>
+      <tr><td><strong>kebab-case</strong><br><span class="mono">케밥케이스</span></td><td>모두 소문자, 단어 사이는 하이픈(-)</td><td><span class="mono">user-email</span></td></tr>
+      <tr><td><strong>snake_case</strong><br><span class="mono">스네이크케이스</span></td><td>모두 소문자, 단어 사이는 밑줄(_)</td><td><span class="mono">user_email</span></td></tr>
+    </table>
+    <div class="callout tip">
+      <span class="callout-label">💡 이름의 유래</span>
+      <p>
+        하이픈으로 이어진 모양이 꼬치(케밥)에 고기가 꽂힌 모습 같다고 해서 <strong>kebab-case</strong>, 밑줄이 바닥에 붙어 기어가는 뱀 같다고 해서 <strong>snake_case</strong>, 단어 중간의 대문자가 낙타 등의 혹처럼 튀어나와 보인다고 해서 <strong>camelCase</strong>라는 이름이 붙었습니다. 농담처럼 시작된 이름이지만 지금은 정식 용어로 굳어져 문서·컨벤션 가이드에도 그대로 쓰입니다.
+      </p>
+    </div>
+    <p><strong>HTML/CSS/JS를 함께 쓸 때는 아래처럼 속성별로 표기법을 다르게 쓰는 것이 흔한 관례</strong>입니다. 표기법이 다르면 코드를 보자마자 "이건 id구나", "이건 name이구나"를 바로 구분할 수 있다는 장점이 있습니다.</p>
+    <table>
+      <tr><th>속성</th><th>권장 표기법</th><th>이유</th></tr>
+      <tr><td><span class="mono">name</span></td><td>camelCase</td><td>서버 코드(JS 등)에서 변수처럼 다루는 값이라 그 언어의 변수명 관례를 따름</td></tr>
+      <tr><td><span class="mono">id</span></td><td>kebab-case</td><td>HTML/CSS 안에서만 쓰이는 값이라 HTML/CSS 관례를 따름</td></tr>
+      <tr><td>class</td><td>kebab-case</td><td>id와 동일한 이유</td></tr>
+    </table>
+    <pre class="code-block"><span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"email"</span> <span class="c-attr">id=</span><span class="c-val">"user-email"</span> <span class="c-attr">name=</span><span class="c-val">"userEmail"</span><span class="c-tag">&gt;</span>
+<span class="c-cmt">&lt;!-- 하이픈이 있으면 id, 없이 붙어있으면 name — 이렇게 구분됩니다 --&gt;</span></pre>
+    <div class="callout backend">
+      <span class="callout-label">🔧 백엔드 연동 관점</span>
+      <p>
+        <span class="mono">name</span>은 결국 백엔드에서 변수처럼 다루게 되므로, 협업하는 백엔드 언어의 관례를 따라가는 경우도 많습니다. JavaScript·Java 계열은 camelCase, Python·Ruby 계열은 snake_case를 선호하는 편이라, 실제 프로젝트에서는 팀에서 미리 정한 규칙을 따르는 것이 가장 중요합니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section class="chapter" id="ch2">
+    <span class="chapter-eyebrow">SECTION 2</span>
+    <h2>입력 요소 input</h2>
+    <p><span class="mono">&lt;input&gt;</span>은 <span class="mono">type</span> 속성값에 따라 완전히 다른 모습과 역할을 갖는, 폼에서 가장 많이 쓰이는 태그입니다. 닫는 태그가 없는 빈 태그입니다.</p>
+
+    <h3 id="ch2-1">텍스트 계열</h3>
+    <table>
+      <tr><th>type 값</th><th>용도</th><th>특징</th></tr>
+      <tr><td><span class="mono">text</span></td><td>일반 한 줄 텍스트</td><td>가장 기본이 되는 입력창</td></tr>
+      <tr><td><span class="mono">password</span></td><td>비밀번호</td><td>입력한 글자가 ●●● 로 가려져서 보임</td></tr>
+      <tr><td><span class="mono">email</span></td><td>이메일</td><td>@ 형식이 아니면 제출 시 브라우저가 자동으로 경고</td></tr>
+      <tr><td><span class="mono">tel</span></td><td>전화번호</td><td>모바일에서 숫자 키패드가 뜨도록 유도</td></tr>
+      <tr><td><span class="mono">number</span></td><td>숫자</td><td>숫자를 올리고 내리는 화살표 버튼이 함께 표시됨</td></tr>
+      <tr><td><span class="mono">date</span></td><td>날짜</td><td>브라우저 기본 달력 UI 제공</td></tr>
+      <tr><td><span class="mono">search</span></td><td>검색어</td><td>검색창임을 나타내며 지우기(x) 버튼이 붙기도 함</td></tr>
+    </table>
+
+    <h3 id="ch2-2">선택 계열 (checkbox · radio)</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">type="checkbox"</span><span class="tag-role">여러 개 동시 선택 가능</span></div>
+      <p class="tag-why">약관 동의, 관심사 복수 선택처럼 <strong>0개~여러 개를 동시에 체크</strong>할 수 있는 항목에 사용합니다. 관련 없는 체크박스라면 <span class="mono">name</span>을 각자 다르게 줘도 되고, 같은 그룹으로 여러 값을 함께 보내고 싶다면 <span class="mono">name="hobby[]"</span>처럼 배열 형태로 묶기도 합니다.</p>
+    </div>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">type="radio"</span><span class="tag-role">여러 개 중 하나만 선택</span></div>
+      <p class="tag-why">
+        성별, 결제 수단처럼 <strong>여러 항목 중 딱 하나만</strong> 골라야 할 때 사용합니다. 라디오 버튼은 <strong>반드시 같은 name 값</strong>을 가져야 "하나의 그룹"으로 묶여서, 그중 하나를 선택하면 나머지가 자동으로 해제됩니다.
+      </p>
+    </div>
+    <pre class="code-block"><span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"radio"</span> <span class="c-attr">name=</span><span class="c-val">"gender"</span> <span class="c-attr">value=</span><span class="c-val">"male"</span><span class="c-tag">&gt;</span> 남성
+<span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"radio"</span> <span class="c-attr">name=</span><span class="c-val">"gender"</span> <span class="c-attr">value=</span><span class="c-val">"female"</span><span class="c-tag">&gt;</span> 여성
+<span class="c-cmt">&lt;!-- name이 둘 다 "gender"로 같아야 같은 그룹으로 묶여 하나만 선택됩니다 --&gt;</span></pre>
+
+    <h3 id="ch2-3">파일 업로드</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">type="file"</span><span class="tag-role">파일 선택 및 업로드</span></div>
+      <p class="tag-why">프로필 사진, 첨부파일처럼 사용자의 컴퓨터에 있는 파일을 선택해서 서버로 전송할 때 사용합니다.</p>
+    </div>
+    <div class="callout backend">
+      <span class="callout-label">🔧 백엔드 연동 관점</span>
+      <p>
+        파일을 포함한 폼은 일반 텍스트 전송 방식으로는 보낼 수 없습니다. <span class="mono">&lt;form&gt;</span> 태그에 <span class="mono">enctype="multipart/form-data"</span>를 반드시 함께 적어줘야, 파일 데이터가 깨지지 않고 서버로 전달됩니다. 이 속성을 빼먹는 것이 파일 업로드 폼에서 가장 흔한 실수입니다.
+      </p>
+    </div>
+    <pre class="code-block"><span class="c-tag">&lt;form</span> <span class="c-attr">action=</span><span class="c-val">"/upload"</span> <span class="c-attr">method=</span><span class="c-val">"post"</span> <span class="c-attr">enctype=</span><span class="c-val">"multipart/form-data"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"file"</span> <span class="c-attr">name=</span><span class="c-val">"profileImage"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/form&gt;</span></pre>
+
+    <h3 id="ch2-4">버튼 계열</h3>
+    <table>
+      <tr><th>type 값</th><th>동작</th></tr>
+      <tr><td><span class="mono">submit</span></td><td>클릭 시 폼 안의 모든 데이터를 <span class="mono">action</span> 주소로 제출</td></tr>
+      <tr><td><span class="mono">reset</span></td><td>클릭 시 폼의 모든 입력값을 초기 상태로 되돌림</td></tr>
+      <tr><td><span class="mono">button</span></td><td>제출·초기화 등 기본 동작이 없는 순수 버튼 (나중에 JavaScript로 원하는 동작을 직접 연결)</td></tr>
+    </table>
+
+    <div class="practice" id="pr1">
+      <span class="practice-label">🛠 실습 1</span>
+      <h4>로그인 폼 만들기</h4>
+      <p>실제 로그인 화면처럼 동작할 폼의 뼈대를 만들어봅니다.</p>
+      <ul class="req-list">
+        <li><span class="mono">form</span> 태그에 <span class="mono">method="post"</span> 작성 (로그인은 민감 정보이므로)</li>
+        <li>아이디 입력 — <span class="mono">type="text"</span>, <span class="mono">name="userId"</span></li>
+        <li>비밀번호 입력 — <span class="mono">type="password"</span>, <span class="mono">name="userPw"</span></li>
+        <li>"로그인 상태 유지" 체크박스 1개 추가</li>
+        <li><span class="mono">type="submit"</span> 버튼으로 마무리</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block"><span class="c-tag">&lt;form</span> <span class="c-attr">action=</span><span class="c-val">"/login"</span> <span class="c-attr">method=</span><span class="c-val">"post"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"text"</span> <span class="c-attr">name=</span><span class="c-val">"userId"</span> <span class="c-attr">placeholder=</span><span class="c-val">"아이디"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"password"</span> <span class="c-attr">name=</span><span class="c-val">"userPw"</span> <span class="c-attr">placeholder=</span><span class="c-val">"비밀번호"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"checkbox"</span> <span class="c-attr">name=</span><span class="c-val">"keepLogin"</span><span class="c-tag">&gt;</span> 로그인 상태 유지
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"submit"</span> <span class="c-attr">value=</span><span class="c-val">"로그인"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/form&gt;</span></pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section class="chapter" id="ch3">
+    <span class="chapter-eyebrow">SECTION 3</span>
+    <h2>label · textarea · select</h2>
+
+    <h3 id="ch3-1">label과 접근성</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;label for="..."&gt;</span><span class="tag-role">입력 요소의 이름표</span></div>
+      <p class="tag-why">
+        입력창이 무엇을 입력받는 칸인지 알려주는 글자입니다. <span class="mono">placeholder</span>(입력창 안의 흐린 안내 글자)만으로 대신하는 경우가 많은데, <span class="mono">placeholder</span>는 글자를 입력하는 순간 사라져버리기 때문에 <strong>정식 이름표 역할을 할 수 없습니다.</strong>
+      </p>
+      <p class="tag-why">
+        <span class="mono">label</span>의 <span class="mono">for</span> 속성에 연결하고 싶은 입력 요소의 <span class="mono">id</span>를 똑같이 적어주면 둘이 연결됩니다. 연결된 뒤에는 <strong>label 글자를 클릭해도 입력창에 커서가 이동</strong>하고, 체크박스라면 label 글자를 눌러도 체크가 됩니다. 스크린 리더도 이 연결을 보고 입력창의 이름을 읽어줍니다.
+      </p>
+    </div>
+    <pre class="code-block"><span class="c-tag">&lt;label</span> <span class="c-attr">for=</span><span class="c-val">"email"</span><span class="c-tag">&gt;</span>이메일<span class="c-tag">&lt;/label&gt;</span>
+<span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"email"</span> <span class="c-attr">id=</span><span class="c-val">"email"</span> <span class="c-attr">name=</span><span class="c-val">"email"</span><span class="c-tag">&gt;</span>
+<span class="c-cmt">&lt;!-- label의 for 값과 input의 id 값이 "email"로 같아야 서로 연결됩니다 --&gt;</span></pre>
+    <div class="callout must">
+      <span class="callout-label">⚠ id와 name, 헷갈리지 않기</span>
+      <p><span class="mono">id</span>는 <strong>label과의 연결, CSS 선택자, JavaScript 제어</strong>에 쓰이는 '화면 안에서의 이름표'이고, <span class="mono">name</span>은 <strong>서버로 데이터가 전달될 때의 key</strong>입니다. 같은 값을 쓰는 경우가 많아서 같은 것으로 착각하기 쉽지만 역할이 다릅니다.</p>
+    </div>
+
+    <h3 id="ch3-2">textarea</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;textarea&gt;&lt;/textarea&gt;</span><span class="tag-role">여러 줄 텍스트 입력</span></div>
+      <p class="tag-why">
+        자기소개, 문의 내용처럼 <strong>여러 줄에 걸친 긴 글</strong>을 입력받을 때 사용합니다. <span class="mono">input</span>과 달리 <strong>닫는 태그가 있는</strong> 태그이고, 시작 태그와 끝 태그 사이에 기본으로 채워질 내용을 적을 수 있습니다 (보통은 비워둡니다). <span class="mono">rows</span>, <span class="mono">cols</span> 속성으로 기본 크기를 지정할 수 있습니다.
+      </p>
+    </div>
+
+    <h3 id="ch3-3">select / option</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;select&gt; &lt;option&gt;</span><span class="tag-role">드롭다운 선택 목록</span></div>
+      <p class="tag-why">
+        지역, 나이대처럼 <strong>정해진 여러 선택지 중 하나(또는 여러 개)</strong>를 고르게 할 때 사용하는 드롭다운입니다. <span class="mono">select</span>가 전체 목록 상자를 감싸고, 그 안의 선택지 하나하나를 <span class="mono">option</span>으로 나열합니다.
+        <span class="mono">select</span>에 <span class="mono">name</span>을 주고, 각 <span class="mono">option</span>에는 실제로 서버에 전달될 <span class="mono">value</span>를 지정합니다 (화면에 보이는 글자와 실제 전달값이 다를 수 있습니다).
+      </p>
+    </div>
+    <pre class="code-block"><span class="c-tag">&lt;select</span> <span class="c-attr">name=</span><span class="c-val">"region"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;option</span> <span class="c-attr">value=</span><span class="c-val">"seoul"</span><span class="c-tag">&gt;</span>서울<span class="c-tag">&lt;/option&gt;</span>
+    <span class="c-tag">&lt;option</span> <span class="c-attr">value=</span><span class="c-val">"busan"</span><span class="c-tag">&gt;</span>부산<span class="c-tag">&lt;/option&gt;</span>
+<span class="c-tag">&lt;/select&gt;</span>
+<span class="c-cmt">&lt;!-- 화면엔 "서울"이 보이지만, 서버에는 region=seoul 로 전달됩니다 --&gt;</span></pre>
+
+    <div class="practice" id="pr2">
+      <span class="practice-label">🛠 실습 2</span>
+      <h4>회원가입 폼 만들기</h4>
+      <p>앞서 만든 로그인 폼을 확장해서 회원가입 폼을 만들어봅니다.</p>
+      <ul class="req-list">
+        <li>이메일, 비밀번호 입력 — 각각 <span class="mono">label</span>로 이름표 연결 (for/id 매칭)</li>
+        <li>거주 지역 — <span class="mono">select</span>로 2개 이상의 지역 선택지 제공</li>
+        <li>자기소개 — <span class="mono">textarea</span>로 여러 줄 입력받기</li>
+        <li>약관 동의 — <span class="mono">checkbox</span> 1개</li>
+        <li><span class="mono">type="submit"</span> 버튼</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block"><span class="c-tag">&lt;form</span> <span class="c-attr">action=</span><span class="c-val">"/signup"</span> <span class="c-attr">method=</span><span class="c-val">"post"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;label</span> <span class="c-attr">for=</span><span class="c-val">"email"</span><span class="c-tag">&gt;</span>이메일<span class="c-tag">&lt;/label&gt;</span>
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"email"</span> <span class="c-attr">id=</span><span class="c-val">"email"</span> <span class="c-attr">name=</span><span class="c-val">"email"</span><span class="c-tag">&gt;</span>
+
+    <span class="c-tag">&lt;label</span> <span class="c-attr">for=</span><span class="c-val">"pw"</span><span class="c-tag">&gt;</span>비밀번호<span class="c-tag">&lt;/label&gt;</span>
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"password"</span> <span class="c-attr">id=</span><span class="c-val">"pw"</span> <span class="c-attr">name=</span><span class="c-val">"pw"</span><span class="c-tag">&gt;</span>
+
+    <span class="c-tag">&lt;select</span> <span class="c-attr">name=</span><span class="c-val">"region"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;option</span> <span class="c-attr">value=</span><span class="c-val">"seoul"</span><span class="c-tag">&gt;</span>서울<span class="c-tag">&lt;/option&gt;</span>
+        <span class="c-tag">&lt;option</span> <span class="c-attr">value=</span><span class="c-val">"busan"</span><span class="c-tag">&gt;</span>부산<span class="c-tag">&lt;/option&gt;</span>
+    <span class="c-tag">&lt;/select&gt;</span>
+
+    <span class="c-tag">&lt;textarea</span> <span class="c-attr">name=</span><span class="c-val">"intro"</span> <span class="c-attr">rows=</span><span class="c-val">"4"</span><span class="c-tag">&gt;&lt;/textarea&gt;</span>
+
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"checkbox"</span> <span class="c-attr">name=</span><span class="c-val">"agree"</span><span class="c-tag">&gt;</span> 약관에 동의합니다
+
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"submit"</span> <span class="c-attr">value=</span><span class="c-val">"가입하기"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/form&gt;</span></pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section class="chapter" id="ch4">
+    <span class="chapter-eyebrow">SECTION 4</span>
+    <h2>유효성 검사 속성</h2>
+    <p>서버로 보내기 전, 브라우저 단계에서 먼저 입력값을 간단히 검사해주는 속성들입니다. 서버에서도 반드시 다시 한번 검증해야 하지만, 사용자 경험을 위해 화면에서도 걸러주는 것이 기본입니다.</p>
+
+    <h3 id="ch4-1">required · placeholder · pattern</h3>
+    <table>
+      <tr><th>속성</th><th>의미</th></tr>
+      <tr><td><span class="mono">required</span></td><td>값을 반드시 입력해야 제출 가능. 비어 있으면 브라우저가 자동으로 막고 안내 문구를 보여줌</td></tr>
+      <tr><td><span class="mono">placeholder</span></td><td>입력 전 흐리게 보이는 안내 문구 (입력하는 순간 사라짐, label 대체 불가)</td></tr>
+      <tr><td><span class="mono">maxlength</span></td><td>입력 가능한 최대 글자 수 제한</td></tr>
+      <tr><td><span class="mono">pattern</span></td><td>정규표현식으로 입력 형식을 강제 (예: 전화번호 형식)</td></tr>
+      <tr><td><span class="mono">disabled</span></td><td>입력 자체를 막고 회색으로 비활성화, 값이 서버로 전송되지 않음</td></tr>
+      <tr><td><span class="mono">readonly</span></td><td>값은 보이지만 수정은 불가, <strong>값은 서버로 전송됨</strong> (disabled와의 차이)</td></tr>
+    </table>
+
+    <h4>required — 자세히</h4>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">required</span><span class="tag-role">값이 비어있으면 제출 자체를 막음</span></div>
+      <p class="tag-why">
+        값이 없이 제출을 시도하면 브라우저가 <strong>자동으로 제출을 막고</strong>, 그 입력창에 포커스를 옮긴 뒤 기본 안내 말풍선("이 입력란을 작성하세요" 등)을 띄웁니다. 별도의 JavaScript 코드 없이도 "필수 항목 누락"을 막아주는 가장 간단한 방법입니다.
+      </p>
+    </div>
+    <pre class="code-block"><span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"text"</span> <span class="c-attr">name=</span><span class="c-val">"userId"</span> <span class="c-attr">required</span><span class="c-tag">&gt;</span>
+<span class="c-cmt">&lt;!-- required는 값이 필요 없어서, "required=true"가 아니라 required만 단독으로 씁니다 --&gt;</span></pre>
+    <div class="callout tip">
+      <span class="callout-label">💡 radio·checkbox에 쓸 때</span>
+      <p>
+        라디오 버튼 그룹은 <strong>같은 name을 가진 여러 개 중 하나에만</strong> <span class="mono">required</span>를 붙여도 그룹 전체에 "하나는 반드시 선택"이 적용됩니다. 체크박스는 각각이 독립적인 항목이라, "이 체크박스 하나는 무조건 체크"라는 의미로 그 체크박스에만 개별적으로 적용됩니다 (예: 약관 동의 체크박스).
+      </p>
+    </div>
+    <div class="callout must">
+      <span class="callout-label">⚠ disabled와 함께 쓰면 의미가 없어집니다</span>
+      <p><span class="mono">disabled</span>가 붙은 입력창은 애초에 값 자체가 제출되지 않기 때문에, <span class="mono">required</span>를 같이 써도 검사 대상에서 제외됩니다. 두 속성을 동시에 쓰는 것은 앞뒤가 맞지 않는 조합이라는 점을 기억해두세요.</p>
+    </div>
+
+    <h4>pattern — 정규표현식 작성법</h4>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">pattern="정규표현식"</span><span class="tag-role">입력값이 특정 형식과 정확히 일치해야 함</span></div>
+      <p class="tag-why">
+        <span class="mono">pattern</span>에 적은 정규표현식과 <strong>입력값 전체가 정확히 일치</strong>해야 통과합니다. 값의 일부만 패턴과 맞아서는 통과되지 않고, 처음부터 끝까지 전부 맞아야 합니다 (자동으로 문자열 전체를 검사 대상으로 감싸서 동작한다고 이해하면 됩니다).
+      </p>
+    </div>
+    <p>자주 쓰는 정규표현식 기호는 아래와 같습니다.</p>
+    <table>
+      <tr><th>기호</th><th>의미</th><th>예시</th></tr>
+      <tr><td><span class="mono">[0-9]</span></td><td>숫자 한 글자</td><td><span class="mono">[0-9]</span> → 0~9 중 하나</td></tr>
+      <tr><td><span class="mono">[a-z]</span></td><td>영문 소문자 한 글자</td><td><span class="mono">[a-z]</span> → a~z 중 하나</td></tr>
+      <tr><td><span class="mono">{n}</span></td><td>바로 앞 패턴을 정확히 n번 반복</td><td><span class="mono">[0-9]{4}</span> → 숫자 4자리</td></tr>
+      <tr><td><span class="mono">{n,m}</span></td><td>바로 앞 패턴을 n~m번 반복</td><td><span class="mono">[0-9]{3,4}</span> → 숫자 3~4자리</td></tr>
+      <tr><td><span class="mono">+</span></td><td>바로 앞 패턴을 1번 이상 반복</td><td><span class="mono">[0-9]+</span> → 숫자 1개 이상</td></tr>
+      <tr><td><span class="mono">|</span></td><td>또는(OR)</td><td><span class="mono">010|011</span> → 010 또는 011</td></tr>
+    </table>
+    <p>이 기호들을 조합해서 실제로 자주 쓰는 형식을 검사해볼 수 있습니다.</p>
+    <pre class="code-block"><span class="c-cmt">&lt;!-- 휴대폰 번호: 010-1234-5678 형식 --&gt;</span>
+<span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"tel"</span> <span class="c-attr">name=</span><span class="c-val">"userTel"</span>
+       <span class="c-attr">placeholder=</span><span class="c-val">"010-1234-5678"</span>
+       <span class="c-attr">pattern=</span><span class="c-val">"01[0-9]-[0-9]{3,4}-[0-9]{4}"</span>
+       <span class="c-attr">title=</span><span class="c-val">"010-1234-5678 형식으로 입력해주세요"</span><span class="c-tag">&gt;</span>
+
+<span class="c-cmt">&lt;!-- 우편번호: 숫자 5자리 --&gt;</span>
+<span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"text"</span> <span class="c-attr">name=</span><span class="c-val">"zipCode"</span>
+       <span class="c-attr">placeholder=</span><span class="c-val">"12345"</span>
+       <span class="c-attr">pattern=</span><span class="c-val">"[0-9]{5}"</span>
+       <span class="c-attr">title=</span><span class="c-val">"숫자 5자리로 입력해주세요"</span><span class="c-tag">&gt;</span></pre>
+    <div class="callout tip">
+      <span class="callout-label">💡 형식 안내는 placeholder로 미리, title은 실패했을 때만</span>
+      <p>
+        <span class="mono">placeholder</span>와 <span class="mono">title</span>은 등장하는 시점이 다릅니다. <span class="mono">placeholder</span>는 입력 <strong>전부터 미리</strong> 보여지는 안내라, "이런 형식으로 써주세요"라는 예시는 실무에서 거의 항상 <span class="mono">placeholder</span>로 보여줍니다. <span class="mono">title</span>은 <span class="mono">pattern</span> 검사에 <strong>실패했을 때만</strong> 브라우저 경고 말풍선에 나타나는 사후 안내문이라, placeholder를 보완하는 보조 역할에 가깝습니다. 그래서 위 예시처럼 <strong>placeholder로 형식을 먼저 보여주고, title은 그래도 틀렸을 때의 설명용으로 함께 적어두는 조합</strong>이 가장 흔한 패턴입니다.
+      </p>
+    </div>
+    <div class="callout must">
+      <span class="callout-label">⚠ 실무에서는 pattern보다 JavaScript 검증이 메인인 경우가 많습니다</span>
+      <p>
+        위 예시 정도는 지금 이해할 수 있는 수준으로 골랐지만, 정규표현식은 그 자체로 하나의 큰 주제입니다. 비밀번호 규칙(영문+숫자+특수문자 조합 등)처럼 복잡한 조건은 정규표현식만으로 표현하기 까다롭습니다.
+        특히 React·Vue 같은 프레임워크 기반 프로젝트에서는 브라우저 기본 검증 말풍선이 디자인과 안 맞고, 필드 간 비교(비밀번호 확인 등) 같은 로직도 표현이 안 되기 때문에 <span class="mono">pattern</span>을 아예 쓰지 않고 <strong>JavaScript(또는 검증 라이브러리)로만 처리</strong>하는 경우가 흔합니다. 반대로 서버에서 HTML을 직접 렌더링하는 간단한 폼이라면 <span class="mono">pattern</span>·<span class="mono">required</span>만으로도 실용적인 1차 방어선이 됩니다. 지금은 두 가지 모두 존재한다는 것과, 프로젝트 성격에 따라 비중이 달라진다는 것을 함께 기억해두면 됩니다.
+      </p>
+    </div>
+
+    <h4>readonly — disabled와의 차이 자세히</h4>
+    <p>
+      둘 다 "사용자가 값을 못 바꾸게 한다"는 점은 같지만, <strong>어떻게 못 바꾸게 하는지, 그리고 그 값이 서버로 전송되는지</strong>가 다릅니다. 표로 정확히 비교하면 이렇습니다.
+    </p>
+    <table>
+      <tr><th></th><th><span class="mono">readonly</span></th><th><span class="mono">disabled</span></th></tr>
+      <tr><td>값 수정</td><td>불가능</td><td>불가능</td></tr>
+      <tr><td>클릭·포커스</td><td>가능 (커서를 넣거나 드래그해서 복사 가능)</td><td>불가능 (아예 선택 자체가 안 됨)</td></tr>
+      <tr><td>화면 표시</td><td>일반 입력창과 거의 동일하게 보임</td><td>회색으로 흐리게 비활성화되어 보임</td></tr>
+      <tr><td><strong>폼 제출 시 서버 전송</strong></td><td><strong>전송됨</strong></td><td><strong>전송되지 않음</strong> (name/value 자체가 무시됨)</td></tr>
+    </table>
+    <p>이 차이 때문에 실제로 쓰는 상황도 서로 다릅니다.</p>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">readonly 활용 예</span><span class="tag-role">값은 보여주되 서버로도 같이 보내야 할 때</span></div>
+      <p class="tag-why">
+        자동으로 생성된 주문번호, 서버에서 계산해서 채워준 합계 금액처럼 <strong>사용자가 고칠 순 없지만 값 자체는 폼과 함께 서버로 다시 전달되어야 하는 경우</strong>에 사용합니다.
+      </p>
+    </div>
+    <pre class="code-block"><span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"text"</span> <span class="c-attr">name=</span><span class="c-val">"orderNumber"</span> <span class="c-attr">value=</span><span class="c-val">"ORD-20260916"</span> <span class="c-attr">readonly</span><span class="c-tag">&gt;</span></pre>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">disabled 활용 예</span><span class="tag-role">지금은 값 자체를 받을 필요가 없을 때</span></div>
+      <p class="tag-why">
+        아직 이전 단계를 완료하지 않아 <strong>입력할 수 없는(입력받을 필요도 없는) 필드</strong>를 잠가둘 때 사용합니다. 예를 들어 배송지를 "직접 입력"이 아니라 "회원 정보와 동일"을 선택했을 때, 주소 입력창을 잠가서 값을 아예 안 받는 식입니다.
+      </p>
+    </div>
+    <pre class="code-block"><span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"text"</span> <span class="c-attr">name=</span><span class="c-val">"address"</span> <span class="c-attr">disabled</span><span class="c-tag">&gt;</span></pre>
+
+    <h3 id="ch4-2">fieldset / legend</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;fieldset&gt; &lt;legend&gt;</span><span class="tag-role">입력 항목 묶음 + 묶음 제목</span></div>
+      <p class="tag-why">
+        여러 입력 항목을 <strong>의미상 하나의 그룹</strong>으로 묶어주는 태그입니다. 예를 들어 "배송지 정보"에 속하는 입력창 여러 개를 <span class="mono">fieldset</span>으로 감싸고, <span class="mono">legend</span>로 그 그룹의 제목("배송지 정보")을 붙입니다. 기본적으로 테두리 박스로 표시됩니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section class="chapter" id="ch5">
+    <span class="chapter-eyebrow">SECTION 5</span>
+    <h2>시맨틱 태그</h2>
+
+    <h3 id="ch5-1">시맨틱이란</h3>
+    <p>
+      <strong>시맨틱(semantic)</strong>은 "의미론적인"이라는 뜻입니다. 지금까지 페이지의 구역을 나눌 때 전부 <span class="mono">div</span>를 썼다면, 시맨틱 태그는
+      <strong>"이 구역이 무엇인지"</strong>를 이름 자체로 알려주는 태그입니다. <span class="mono">&lt;div class="header"&gt;</span>라고 쓰는 대신 <span class="mono">&lt;header&gt;</span>라고 쓰면,
+      브라우저와 검색엔진, 스크린 리더가 코드를 보자마자 "아, 여기가 머리글이구나"를 바로 알 수 있습니다.
+    </p>
+    <div class="callout tip">
+      <span class="callout-label">💡 시맨틱 태그를 쓰는 이유</span>
+      <p>화면에 보이는 모습은 <span class="mono">div</span>로 만들어도 CSS로 똑같이 만들 수 있습니다. 하지만 시맨틱 태그를 쓰면 <strong>SEO(검색엔진 최적화)</strong>에 유리하고, <strong>스크린 리더 사용자가 건너뛰며 탐색</strong>하기 쉬워지며, 코드를 보는 다른 개발자(특히 함께 작업하는 백엔드 팀원)도 <strong>구조를 훨씬 빠르게 파악</strong>할 수 있습니다.</p>
+    </div>
+
+    <h3 id="ch5-2">header / nav</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;header&gt;</span><span class="tag-role">머리글 영역</span></div>
+      <p class="tag-why">로고, 제목, 메인 내비게이션 등 페이지(또는 특정 section)의 <strong>도입부</strong>에 해당하는 내용을 감쌉니다. 페이지 전체의 헤더뿐 아니라, 하나의 article 안에서 그 글만의 제목 영역으로도 쓰일 수 있습니다.</p>
+    </div>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;nav&gt;</span><span class="tag-role">내비게이션(메뉴) 영역</span></div>
+      <p class="tag-why">다른 페이지나 섹션으로 이동하는 <strong>주요 메뉴·링크 모음</strong>을 감쌉니다. 페이지 안의 모든 링크 그룹에 다 쓰는 것이 아니라, "메인 메뉴"처럼 <strong>탐색의 핵심이 되는 링크 그룹</strong>에만 사용합니다.</p>
+    </div>
+
+    <h3 id="ch5-3">main / section / article</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;main&gt;</span><span class="tag-role">페이지의 핵심 콘텐츠</span></div>
+      <p class="tag-why">
+        헤더, 내비게이션, 푸터처럼 반복되는 요소를 제외한, <strong>이 페이지에서만 등장하는 고유한 핵심 콘텐츠</strong>를 감쌉니다. 한 페이지에 <strong>단 하나만</strong> 사용해야 합니다.
+      </p>
+    </div>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;section&gt;</span><span class="tag-role">주제별로 묶은 구역</span></div>
+      <p class="tag-why">
+        내용상 <strong>하나의 주제로 묶이는 구역</strong>을 나눌 때 사용합니다. "제품 소개", "리뷰", "관련 상품" 처럼 페이지를 논리적인 덩어리로 나누는 용도입니다. 보통 그 구역을 대표하는 제목(h2 등)을 함께 가집니다.
+      </p>
+    </div>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;article&gt;</span><span class="tag-role">독립적으로 떼어내도 의미가 통하는 콘텐츠</span></div>
+      <p class="tag-why">
+        블로그 글 하나, 뉴스 기사 하나, 상품 카드 하나처럼 <strong>그 부분만 떼어서 다른 곳에 가져다놔도 그 자체로 완결된 의미</strong>를 가지는 콘텐츠에 사용합니다. 게시글 목록처럼 반복되는 카드 각각을 <span class="mono">article</span>로 감싸는 경우가 많습니다.
+      </p>
+    </div>
+    <div class="callout tip">
+      <span class="callout-label">💡 section과 article, 뭐가 다를까</span>
+      <p><span class="mono">section</span>은 "이 페이지 안에서" 주제로 묶은 구역이고, <span class="mono">article</span>은 "이 페이지를 떠나서도" 그 자체로 독립적인 콘텐츠입니다. 헷갈리면 "이 부분만 따로 다른 사이트에 옮겨도 말이 되는가?"를 기준으로 판단하면 됩니다. 말이 되면 <span class="mono">article</span>, 이 페이지의 맥락 안에서만 의미가 있다면 <span class="mono">section</span>입니다.</p>
+    </div>
+
+    <h3 id="ch5-4">aside / footer</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;aside&gt;</span><span class="tag-role">부가적인 콘텐츠</span></div>
+      <p class="tag-why">본문과 직접적인 관련은 있지만, <strong>없어도 본문을 이해하는 데 지장 없는 부가 정보</strong>를 감쌉니다. 사이드바의 광고, 관련 링크 목록, 저자 소개 박스 등이 해당됩니다.</p>
+    </div>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">&lt;footer&gt;</span><span class="tag-role">꼬리말 영역</span></div>
+      <p class="tag-why">저작권 정보, 연락처, 사이트맵 링크처럼 페이지(또는 섹션)의 <strong>맨 마지막에 오는 마무리 정보</strong>를 감쌉니다.</p>
+    </div>
+
+    <p>이 태그들을 조합하면 페이지 뼈대는 보통 아래와 같은 모양이 됩니다.</p>
+    <div class="layout-diagram">
+      <div class="ld-header">&lt;header&gt; 로고 · 제목</div>
+      <div class="ld-nav">&lt;nav&gt; 메인 메뉴</div>
+      <div class="ld-main">
+        <div class="ld-main-inner">
+          <div class="ld-section">&lt;main&gt; → &lt;section&gt; / &lt;article&gt; 핵심 콘텐츠</div>
+          <div class="ld-aside">&lt;aside&gt; 부가 정보</div>
+        </div>
+      </div>
+      <div class="ld-footer">&lt;footer&gt; 저작권 · 연락처</div>
+    </div>
+
+    <h3 id="ch5-5">div와의 차이</h3>
+    <table>
+      <tr><th></th><th>시맨틱 태그 (header, nav, section...)</th><th><span class="mono">div</span></th></tr>
+      <tr><td>의미</td><td>이름 자체가 역할을 설명함</td><td>아무 의미 없음</td></tr>
+      <tr><td>화면 표시</td><td>기본적으로 CSS 없이도 div처럼 블록으로 표시됨 (모양은 동일)</td><td>블록으로 표시</td></tr>
+      <tr><td>언제 쓰나</td><td>그 구역의 역할이 시맨틱 태그 중 하나에 해당할 때</td><td>딱 맞는 시맨틱 태그가 없거나, 순수하게 스타일링·레이아웃 목적일 때</td></tr>
+    </table>
+    <div class="callout tip">
+      <span class="callout-label">💡 div가 필요 없다는 뜻이 아닙니다</span>
+      <p>시맨틱 태그로 큰 구역을 나눈 뒤에도, 그 안에서 CSS 레이아웃(예: flex로 카드를 나란히 배치)을 잡기 위한 <strong>보조 상자로는 여전히 div를 많이 씁니다.</strong> "의미가 있으면 시맨틱 태그, 순수하게 배치·스타일 목적이면 div" 정도로 기준을 잡으면 됩니다.</p>
+    </div>
+    <div class="callout tip">
+      <span class="callout-label">💡 &amp;copy; 같은 표기, 이건 뭘까 — 문자 참조(엔티티)</span>
+      <p>
+        아래 실습 정답의 footer에 <span class="mono">&amp;copy;</span>라는 표기가 나옵니다. 이건 오타가 아니라 <strong>HTML 문자 참조(character reference, 흔히 "엔티티"라고 부름)</strong>라는 정식 표기법이에요.
+        <span class="mono">&amp;</span>(앰퍼샌드)로 시작해서 <span class="mono">;</span>(세미콜론)으로 끝나는 코드로, 키보드로 직접 치기 애매하거나 HTML에서 특별한 의미로 쓰이는 문자를 안전하게 표시할 때 사용합니다.
+      </p>
+      <p>
+        <span class="mono">&amp;copy;</span>는 저작권 기호 <strong>©</strong>를 표시합니다. 이 외에도 자주 쓰이는 것들이 있습니다.
+      </p>
+      <table>
+        <tr><th>코드</th><th>결과</th><th>의미</th></tr>
+        <tr><td><span class="mono">&amp;amp;</span></td><td>&amp;</td><td>앰퍼샌드 (HTML에서 & 는 특수기호라 직접 쓰면 안 됨)</td></tr>
+        <tr><td><span class="mono">&amp;lt;</span></td><td>&lt;</td><td>부등호(작다) — 직접 쓰면 태그 시작으로 오해받음</td></tr>
+        <tr><td><span class="mono">&amp;gt;</span></td><td>&gt;</td><td>부등호(크다)</td></tr>
+        <tr><td><span class="mono">&amp;nbsp;</span></td><td>(줄바꿈 없는 공백)</td><td>스페이스바를 여러 번 눌러도 하나로 합쳐지는 걸 막고 싶을 때</td></tr>
+        <tr><td><span class="mono">&amp;copy;</span></td><td>©</td><td>저작권 기호</td></tr>
+      </table>
+      <p>
+        핵심은 <span class="mono">&amp;</span>, <span class="mono">&lt;</span>, <span class="mono">&gt;</span>처럼 <strong>HTML 문법 자체에서 특별한 역할을 하는 기호</strong>는 화면에 그 글자 그대로 보여주고 싶어도 직접 타이핑하면 브라우저가 태그의 일부로 착각할 수 있다는 것입니다. 그래서 이런 문자 참조 표기법으로 "이건 태그가 아니라 진짜 글자"라고 명확히 알려주는 것이라고 이해하면 됩니다.
+      </p>
+    </div>
+
+    <div class="practice" id="pr3">
+      <span class="practice-label">🛠 실습 3</span>
+      <h4>시맨틱 레이아웃 짜보기</h4>
+      <p>지금까지 만든 자기소개 내용, 리스트, 표, 폼을 시맨틱 태그로 담는 전체 뼈대를 만들어봅니다. 안의 내용은 이전 실습에서 만든 것을 그대로 재사용해도 됩니다.</p>
+      <ul class="req-list">
+        <li><span class="mono">header</span> 안에 <span class="mono">h1</span>(사이트 제목)과 <span class="mono">nav</span>(메뉴 링크 3개) 배치</li>
+        <li><span class="mono">main</span> 하나로 핵심 영역 감싸기</li>
+        <li><span class="mono">main</span> 안에 <span class="mono">section</span> 2개 — 하나는 "소개"(자기소개 텍스트), 하나는 "문의하기"(폼)</li>
+        <li><span class="mono">aside</span>로 "관련 링크" 같은 부가 정보 영역 하나 추가</li>
+        <li><span class="mono">footer</span>로 저작권 문구 마무리</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block"><span class="c-tag">&lt;header&gt;</span>
+    <span class="c-tag">&lt;h1&gt;</span>담이의 웹사이트<span class="c-tag">&lt;/h1&gt;</span>
+    <span class="c-tag">&lt;nav&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#about"</span><span class="c-tag">&gt;</span>소개<span class="c-tag">&lt;/a&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#contact"</span><span class="c-tag">&gt;</span>문의하기<span class="c-tag">&lt;/a&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#links"</span><span class="c-tag">&gt;</span>관련 링크<span class="c-tag">&lt;/a&gt;</span>
+    <span class="c-tag">&lt;/nav&gt;</span>
+<span class="c-tag">&lt;/header&gt;</span>
+
+<span class="c-tag">&lt;main&gt;</span>
+    <span class="c-tag">&lt;section</span> <span class="c-attr">id=</span><span class="c-val">"about"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h2&gt;</span>소개<span class="c-tag">&lt;/h2&gt;</span>
+        <span class="c-tag">&lt;p&gt;</span>안녕하세요, 담이입니다.<span class="c-tag">&lt;/p&gt;</span>
+    <span class="c-tag">&lt;/section&gt;</span>
+
+    <span class="c-tag">&lt;section</span> <span class="c-attr">id=</span><span class="c-val">"contact"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h2&gt;</span>문의하기<span class="c-tag">&lt;/h2&gt;</span>
+        <span class="c-tag">&lt;form</span> <span class="c-attr">action=</span><span class="c-val">"/contact"</span> <span class="c-attr">method=</span><span class="c-val">"post"</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;textarea</span> <span class="c-attr">name=</span><span class="c-val">"message"</span><span class="c-tag">&gt;&lt;/textarea&gt;</span>
+            <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"submit"</span> <span class="c-attr">value=</span><span class="c-val">"보내기"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;/form&gt;</span>
+    <span class="c-tag">&lt;/section&gt;</span>
+<span class="c-tag">&lt;/main&gt;</span>
+
+<span class="c-tag">&lt;aside</span> <span class="c-attr">id=</span><span class="c-val">"links"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;h3&gt;</span>관련 링크<span class="c-tag">&lt;/h3&gt;</span>
+    <span class="c-tag">&lt;ul&gt;</span>
+        <span class="c-tag">&lt;li&gt;&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span>포트폴리오<span class="c-tag">&lt;/a&gt;&lt;/li&gt;</span>
+    <span class="c-tag">&lt;/ul&gt;</span>
+<span class="c-tag">&lt;/aside&gt;</span>
+
+<span class="c-tag">&lt;footer&gt;</span>
+    <span class="c-tag">&lt;p&gt;</span>&amp;copy; 2026 damLee<span class="c-tag">&lt;/p&gt;</span>
+<span class="c-tag">&lt;/footer&gt;</span></pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    HTML — 폼 태그와 시맨틱 태그 · HTML 모듈은 여기까지이며, 다음 교안부터는 CSS로 이어집니다.
+  </footer>
+</main>
+
+</body>
+</html>

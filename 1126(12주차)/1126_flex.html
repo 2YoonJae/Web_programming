@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        .card-list {
+            display: flex;
+            background-color: aqua;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .card-list .card {
+            flex: 1;
+            min-width: 160px;
+            background-color: azure;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 6px;
+            width: 300px;
+            padding: 14px;
+            border: 1px solid #e4e4e7;
+            border-radius: 10px;
+        }
+
+        /* 3-3 */
+        .search {
+            display: flex;
+            gap: 8px;
+            max-width: 600px;
+        }
+        .cate {
+            width: 100px;
+            padding: 10px;
+            border: #e4e4e7 1px solid;
+            border-radius: 8px;
+        }
+        .keyword {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 12px;
+            border: #e4e4e7 1px solid;
+            border-radius: 8px;
+        }
+        .go {
+            width: 72px;
+            background-color: aqua;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 700;
+        }
+
+
+        /* 4-1 */
+        .product-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .product-list .card {
+            flex: 1; min-width: 180px;
+            padding: 14px;
+            border: 1px solid #e4e4e7;
+            border-radius: 12px;
+        }
+        .card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        /* 4-2 */
+        .card-list1 {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            max-width: 720px;
+        }
+        .card-list1 .card {
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            border: 1px solid #e4e4e7;
+            border-radius: 12px;
+        }
+        .emoji {
+            font-size: 36px;
+            text-align: center;
+            background-color: #e4e4e5;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .desc {
+            flex-grow: 1;
+        }
+
+
+        /* 4-3 */
+        .detail{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            max-width: 720px;
+            margin-bottom: 800px;
+        }
+        .photo, .summary {
+            flex: 1 1 280px;
+        }
+        .photo img {
+            width: 100%; 
+            display: block; 
+            border-radius: 12px;
+        }
+        .sizes {
+            display: flex;
+            gap: 8px;
+            margin: 16px 0;
+        }
+        .sizes span {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #d4d4d8;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        .actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+
+        }
+
+
+
+    </style>
+
+
+</head>
+<body>
+    <!-- 실습3-1 -->
+    <div class="card-list">
+        <div class="card">카드 1</div>
+        <div class="card">카드 2</div>
+        <div class="card">카드 3</div>
+    </div>
+    
+    <!-- 실습3-2 -->
+    <div class="chips">
+        <span class="chip hot">#신상</span>
+        <span class="chip">#기능성소재</span>
+        <span class="chip">#오버핏</span>
+        <span class="chip">#운동복</span>
+        <span class="chip">#데일리</span>
+        <span class="chip">#빠른건조</span>
+        <span class="chip">#무료배송</span>
+    </div>
+
+
+
+    <!-- 실습 3-3 -->
+     <form class="search">
+        <select class="cate">
+            <option>전체</option>
+            <option>아우터</option>
+            <option>니트</option>
+        </select>
+        <input type="text" class="keyword" placeholder="검색어를 입력하세요">
+        <button type="submit" class="go">검색</button>
+    </form>
+
+
+    
+
+
+
+    <!-- 4-1 -->
+
+    <div class="product-list">
+        <div class="card">
+            <img src="https://picsum.photos/id/1018/600/400" alt="상품 이미지">
+            <h4>무선 이어폰</h4>
+            <div class="price">89,000원</div>
+        </div>
+        <div class="card">
+            <img src="https://picsum.photos/id/1025/400/300" alt="상품 이미지">
+            <h4>블루투스 스피커</h4>
+            <div class="price">65,000원</div>
+        </div>
+        <div class="card">
+            <img src="https://picsum.photos/id/1035/400/300" alt="상품 이미지">
+            <h4>보조배터리</h4>
+            <div class="price">32,000원</div>
+        </div>
+        <div class="card">
+            <img src="https://picsum.photos/id/1043/400/300" alt="상품 이미지">
+            <h4>스마트 워치</h4>
+            <div class="price">129,000원</div>
+        </div>
+    </div>
+
+
+    <!-- 실습 4-2 -->
+
+    <div class="card-list1">
+        <div class="card">
+            <div class="emoji">🎧</div>
+            <h4>무선 이어폰</h4>
+            <p class="desc">노이즈 캔슬링을 지원하고 최대 24시간까지 재생됩니다. 케이스 충전으로 일주일을 거뜬히 씁니다.</p>
+            <a href="#" class="buy">구매하기</a>
+        </div>
+        <div class="card">
+            <div class="emoji">🔊</div>
+            <h4>블루투스 스피커</h4>
+            <p class="desc">방수 지원.</p>
+            <a href="#" class="buy">구매하기</a>
+        </div>
+        <div class="card">
+            <div class="emoji">🔋</div>
+            <h4>보조배터리</h4>
+            <p class="desc">10,000mAh 대용량, 고속 충전 지원.</p>
+            <a href="#" class="buy">구매하기</a>
+        </div>
+    </div>
+
+
+    <!-- 4-3 -->
+    <div class="detail">
+        <div class="photo">
+            <img src="https://picsum.photos/id/1018/600/400" alt="상품 사진">
+        </div>
+        <div class="summary">
+            <h2>오버핏 기능성 티셔츠</h2>
+            <div class="price"><span class="old">39,000원</span> <strong>29,000원</strong></div>
+            <div class="sizes">
+                <span>S</span>
+                <span>M</span>
+                <span>L</span>
+                <span>XL</span>
+            </div>
+            <div class="actions">
+                <button type="button" class="cart">장바구니</button>
+                <button type="button" class="buy">바로 구매</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

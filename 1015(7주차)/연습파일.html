@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>박스모델</title>
+    <style>
+        .product-card{
+            width: 220px;
+            box-sizing: border-box;
+            padding : 10px;
+            border: 1px solid gray;
+            border-radius: 14px;
+            margin: 12px;
+        }
+        .product-card img{
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .product-card h4{
+            margin: 0 0 6px;
+        }
+
+        .product-card p{
+            margin: 0 0 10px;
+            color: #8a8a8e;
+            font-size: 13px;
+        }
+        .product-card .price{
+            font-weight: 700;
+        }
+        .product-card button{
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #1c1c1e;
+            color: aliceblue;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="product-card">
+        <img src="images/earphone.jpg" alt="상품 이미지">
+        <h4>무선 이어폰</h4>
+        <p>노이즈 캔슬링 · 블루투스 5.3</p>
+        <div class="price">89,000원</div>
+        <button>장바구니 담기</button>
+    </div>
+
+</body>
+</html>

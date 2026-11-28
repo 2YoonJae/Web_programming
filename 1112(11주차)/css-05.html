@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS — Flexbox</title>
+<style>
+  :root{
+    --bg:#fafafa;--panel:#1e1e1e;--accent:#e6537a;--accent-dim:#e6537a26;
+    --ink:#1c1c1e;--ink-soft:#55565c;--line:#e4e4e7;--code-bg:#1e1e1e;--code-ink:#d4d4d4;
+    --warn-bg:#fff4e5;--warn-line:#f0b429;--tip-bg:#fdeef2;--tip-line:#e6537a;
+    --tag-bg:#fdeef2;--tag-line:#e6537a;--practice-bg:#eafaf0;--practice-line:#16a34a;--practice-chip:#d4f5df;--practice-ink:#0f7a38;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html, body{max-width:100%; overflow-x:hidden;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh;}
+  code, kbd, .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;}
+  nav.toc{width:280px;flex-shrink:0;background:var(--panel);color:#cccccc;position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 0 40px;}
+  nav.toc .toc-header{padding:0 24px 20px;border-bottom:1px solid #3c3c3c;margin-bottom:8px;}
+  nav.toc .toc-header .dots{display:flex;gap:6px;margin-bottom:14px;}
+  nav.toc .toc-header .dots span{width:10px;height:10px;border-radius:50%;background:#5a5a5a;}
+  nav.toc .toc-header h1{font-size:15px;font-weight:600;margin:0 0 4px;color:#fff;line-height:1.4;}
+  nav.toc .toc-header p{font-size:12px;color:#9d9d9d;margin:0;}
+  nav.toc ul{list-style:none;margin:0;padding:8px 0;}
+  nav.toc li a{display:block;padding:8px 24px;color:#cccccc;text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:background .15s, color .15s;}
+  nav.toc li a:hover{background:#2a2d2e;color:#fff;}
+  nav.toc li a.section-link{font-weight:600;color:#fff;padding-top:15px;font-size:13.5px;}
+  nav.toc li a.practice-link{color:#7fe0a3;padding-left:36px;font-size:12px;}
+  nav.toc li a:not(.section-link):not(.practice-link){padding-left:36px;color:#a8a8a8;font-size:12.5px;}
+  main{flex:1;min-width:0;width:100%;max-width:920px;padding:56px 64px 120px;}
+  .doc-title{font-size:32px;font-weight:700;letter-spacing:-0.02em;margin:0 0 10px;}
+  .doc-sub{font-size:16px;color:var(--ink-soft);margin:0 0 48px;line-height:1.6;}
+  section.chapter{margin-bottom:56px;padding-top:24px;}
+  section.chapter:first-of-type{padding-top:0;}
+  .chapter-eyebrow{display:inline-block;font-size:12.5px;color:var(--accent);background:var(--accent-dim);padding:4px 10px;border-radius:4px;margin-bottom:12px;font-weight:600;}
+  h2{font-size:25px;font-weight:700;margin:0 0 18px;letter-spacing:-0.01em;border-bottom:2px solid var(--ink);padding-bottom:14px;}
+  h3{font-size:18.5px;font-weight:700;margin:32px 0 12px;color:var(--ink);}
+  h4{font-size:15.5px;font-weight:700;margin:18px 0 8px;color:var(--ink);}
+  p{font-size:15px;line-height:1.85;color:#2c2c30;margin:0 0 14px;}
+  ul, ol{font-size:15px;line-height:1.85;color:#2c2c30;padding-left:22px;margin:0 0 16px;}
+  li{margin-bottom:6px;}
+  strong{color:var(--ink); font-weight:700;}
+  .callout{border-radius:8px;padding:16px 18px;margin:18px 0 22px;font-size:14.5px;line-height:1.75;}
+  .callout p:last-child{margin-bottom:0;}
+  .callout-label{font-weight:700;font-size:13px;display:block;margin-bottom:4px;}
+  .callout.tip{background:var(--tip-bg);border-left:4px solid var(--tip-line);}
+  .callout.tip .callout-label{color:#c23763;}
+  .callout.must{background:var(--warn-bg);border-left:4px solid var(--warn-line);}
+  .callout.must .callout-label{color:#b4740e;}
+  table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:14px;}
+  th, td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);}
+  th{background:#f4f4f6;font-weight:700;color:var(--ink);font-size:13px;}
+  td{color:#3a3a3e;}
+  pre.code-block{background:var(--code-bg);color:var(--code-ink);padding:18px 20px;border-radius:8px;overflow-x:auto;max-width:100%;font-size:13.5px;line-height:1.7;margin:14px 0 20px;}
+  pre.code-block .c-prop{color:#9cdcfe;}
+  pre.code-block .c-val{color:#ce9178;}
+  pre.code-block .c-cmt{color:#6a9955;}
+  pre.code-block .c-tag{color:#569cd6;}
+  pre.code-block .c-attr{color:#9cdcfe;}
+  .tag-card{border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:12px;background:#fff;}
+  .tag-card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+  .tag-name{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:14.5px;font-weight:700;color:#c23763;background:var(--tag-bg);border:1px solid var(--tag-line);padding:3px 10px;border-radius:6px;word-break:break-word;}
+  .tag-role{font-size:12.5px;font-weight:600;color:#8a8a8e;}
+  .tag-why{font-size:14px;color:#4a4a4e;line-height:1.75;margin:0;}
+  .practice{border:1px solid #b9ecc9;background:var(--practice-bg);border-radius:12px;padding:22px 24px;margin:30px 0 44px;}
+  .practice-label{display:inline-block;font-size:12px;font-weight:700;color:var(--practice-ink);background:var(--practice-chip);padding:4px 10px;border-radius:4px;margin-bottom:10px;}
+  .practice h4{margin-top:0;font-size:18px;color:var(--practice-ink);}
+  .practice .req-list{background:#fff;border-radius:8px;padding:14px 18px 14px 34px;margin:14px 0;}
+  .practice .html-given{background:#fff;border:1px solid #e4d9c9;border-radius:8px;padding:12px 14px;margin:12px 0;}
+  .practice .html-given-label{font-size:11.5px;font-weight:700;color:#a3712f;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;display:block;}
+  .practice details{margin-top:16px;}
+  .practice summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--practice-ink);padding:10px 14px;background:#fff;border:1px solid #b9ecc9;border-radius:8px;list-style:none;}
+  .practice summary::-webkit-details-marker{display:none;}
+  .practice summary::before{content:"▸ ";}
+  .practice details[open] summary::before{content:"▾ ";}
+  .practice details[open] summary{border-radius:8px 8px 0 0;margin-bottom:0;}
+  .practice .solution-body{background:#fff;border:1px solid #b9ecc9;border-top:none;border-radius:0 0 8px 8px;padding:16px 18px;}
+  .practice .solution-body pre{margin:8px 0 0;}
+  .demo{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:16px 0 26px;}
+  .demo-title{font-size:12.5px;font-weight:700;color:#8a8a8e;text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px;}
+  .demo-css{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:12px;color:#4a4a4e;background:#f4f4f6;padding:4px 10px;border-radius:5px;margin-bottom:10px;display:inline-block;}
+
+  /* flex 데모 공통 */
+  .fx-wrap{display:flex;gap:8px;background:#f9f9fb;border-radius:8px;padding:14px;min-height:70px;}
+  .fx-item{background:#0098ff;color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;padding:14px 18px;}
+  .fx-item:nth-child(2){background:#e6537a;}
+  .fx-item:nth-child(3){background:#f0b429;}
+
+  .jc-fs{justify-content:flex-start;}
+  .jc-c{justify-content:center;}
+  .jc-fe{justify-content:flex-end;}
+  .jc-sb{justify-content:space-between;}
+  .jc-sa{justify-content:space-around;}
+  .jc-se{justify-content:space-evenly;}
+
+  .ai-wrap{height:120px;}
+  .ai-fs{align-items:flex-start;}
+  .ai-c{align-items:center;}
+  .ai-fe{align-items:flex-end;}
+  .ai-st{align-items:stretch;}
+  .ai-st .fx-item{padding-top:0;padding-bottom:0;}
+
+  .wrap-demo{flex-wrap:wrap;}
+  .wrap-demo .fx-item{width:90px;flex-shrink:0;}
+
+  .grow-demo .fx-item.g1{flex-grow:1;background:#0098ff;}
+  .grow-demo .fx-item.g2{flex-grow:2;background:#e6537a;}
+  .grow-demo .fx-item.g0{flex-grow:0;background:#f0b429;width:60px;}
+
+  /* 실습용 프리뷰 */
+  .menu-flex{list-style:none;display:flex;gap:4px;padding:0;margin:0;background:#1c1c1e;border-radius:8px;overflow:hidden;}
+  .menu-flex a{display:block;padding:12px 18px;color:#fff;text-decoration:none;font-size:13.5px;font-weight:700;}
+  .menu-flex a:hover{background:#e6537a;}
+
+  .header-flex{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 20px;}
+  .header-flex .logo{font-weight:800;font-size:16px;}
+  .header-flex nav{display:flex;gap:18px;font-size:13.5px;font-weight:700;color:#55565c;}
+
+  .card-row{display:flex;gap:16px;flex-wrap:wrap;}
+  .card-flex{flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;}
+  .card-flex img{width:100%;height:80px;border-radius:8px;background:#eee;display:block;margin-bottom:8px;}
+  .card-flex h4{margin:0 0 4px;font-size:13.5px;}
+  .card-flex .price{font-weight:700;color:#e6537a;font-size:13px;}
+
+  .divider{border:none;border-top:1px solid var(--line);margin:36px 0;}
+  footer.doc-footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:#9a9a9e;}
+
+  @media (max-width: 860px){ nav.toc{display:none;} main{padding:40px 24px 100px;} }
+  @media (max-width: 640px){
+    main{padding:28px 18px 80px;} .doc-title{font-size:24px;} .doc-sub{font-size:14.5px;margin-bottom:34px;}
+    h2{font-size:19px;padding-bottom:10px;} h3{font-size:16px;margin:26px 0 10px;} p, ul, ol{font-size:14px;}
+    table{display:block;overflow-x:auto;font-size:12.5px;}
+    pre.code-block{white-space:pre-wrap;word-break:break-word;font-size:12px;padding:14px 14px;}
+    .tag-card{padding:13px 14px;} .practice{padding:16px 16px;} .demo{padding:16px 16px;}
+    .fx-wrap{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="toc">
+  <div class="toc-header">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <h1>CSS — Flexbox</h1>
+    <p>줄 세우기의 정석</p>
+  </div>
+  <ul>
+    <li><a class="section-link" href="#ch1">1. Flexbox 시작하기</a></li>
+    <li><a href="#ch1-1">컨테이너와 아이템</a></li>
+    <li><a href="#ch1-2">주축과 교차축, flex-direction</a></li>
+
+    <li><a class="section-link" href="#ch2">2. 주축 정렬 — justify-content</a></li>
+    <li><a class="practice-link" href="#pr1">🛠 실습 1-1 — Flexbox로 가로 메뉴</a></li>
+    <li><a class="practice-link" href="#pr1-2">🛠 실습 1-2 — 모바일 하단 탭바 만들기</a></li>
+    <li><a class="practice-link" href="#pr1-3">🛠 실습 1-3 — 세 가지 정렬로 영역 꾸미기</a></li>
+
+    <li><a class="section-link" href="#ch3">3. 교차축 정렬 — align-items</a></li>
+    <li><a class="practice-link" href="#pr2">🛠 실습 2-1 — 헤더 좌우 배치</a></li>
+    <li><a class="practice-link" href="#pr2-2">🛠 실습 2-2 — 장바구니 상품 한 줄 만들기</a></li>
+    <li><a class="practice-link" href="#pr2-3">🛠 실습 2-3 — 히어로 배너 가운데 정렬하기</a></li>
+
+    <li><a class="section-link" href="#ch4">4. 줄바꿈과 크기 제어</a></li>
+    <li><a href="#ch4-1">flex-wrap</a></li>
+    <li><a href="#ch4-2">flex-grow · flex-shrink · flex-basis</a></li>
+    <li><a href="#ch4-3">gap</a></li>
+    <li><a class="practice-link" href="#pr3">🛠 실습 3-1 — 카드 3개 나란히</a></li>
+    <li><a class="practice-link" href="#pr3-2">🛠 실습 3-2 — 해시태그 줄바꿈 배치하기</a></li>
+    <li><a class="practice-link" href="#pr3-3">🛠 실습 3-3 — 검색창과 버튼 한 줄로 붙이기</a></li>
+
+    <li><a class="section-link" href="#ch5">5. 실전 종합</a></li>
+    <li><a class="practice-link" href="#pr4">🛠 실습 4-1 — 반응형 카드 목록</a></li>
+    <li><a class="practice-link" href="#pr4-2">🛠 실습 4-2 — 카드 버튼 아래로 맞추기</a></li>
+    <li><a class="practice-link" href="#pr4-3">🛠 실습 4-3 — 상품 상세 상단 영역 만들기</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="doc-title">CSS — Flexbox</div>
+  <p class="doc-sub">
+    저번 시간 배운 <span class="mono">inline-block</span>으로 가로 배치를 해보니, 정확한 간격이나 세로 정렬은 손이 많이 갔죠. <strong>Flexbox</strong>는 정확히 이 문제 —
+    "여러 요소를 한 줄(또는 여러 줄)로 정렬하고, 간격·정렬을 자유자재로 조절하는 것"을 위해 만들어진 CSS 레이아웃 도구입니다. 지금 실무에서 가장 많이 쓰는 레이아웃 방식입니다.
+  </p>
+
+  <!-- ================= 1 ================= -->
+  <section class="chapter" id="ch1">
+    <span class="chapter-eyebrow">SECTION 1</span>
+    <h2>Flexbox 시작하기</h2>
+
+    <h3 id="ch1-1">컨테이너와 아이템</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">display: flex;</span><span class="tag-role">Flexbox 켜기</span></div>
+      <p class="tag-why">
+        부모 요소에 <span class="mono">display: flex;</span>를 주는 순간, 그 부모는 <strong>"flex 컨테이너"</strong>가 되고 그 <strong>바로 안의 자식들</strong>은 전부 <strong>"flex 아이템"</strong>이 됩니다.
+        별다른 설정 없이 이 한 줄만 써도, 자식들이 자동으로 <strong>가로로 나란히</strong> 배치됩니다 (block 요소였어도 상관없이).
+      </p>
+    </div>
+    <div class="demo">
+      <div class="demo-css">.wrap { display: flex; }</div>
+      <div class="fx-wrap">
+        <div class="fx-item">A</div>
+        <div class="fx-item">B</div>
+        <div class="fx-item">C</div>
+      </div>
+      <p style="font-size:13px; color:#8a8a8e; margin:12px 0 0;">A, B, C는 전부 div(block 요소)지만, 부모에 flex를 주는 순간 자동으로 가로로 나란히 배치됩니다.</p>
+    </div>
+
+    <h3 id="ch1-2">주축과 교차축, flex-direction</h3>
+    <p>
+      Flexbox를 제대로 쓰려면 <strong>두 개의 축</strong> 개념이 필요합니다. 아이템이 나열되는 방향을 <strong>주축(main axis)</strong>, 그것과 수직인 방향을 <strong>교차축(cross axis)</strong>이라고 부릅니다.
+    </p>
+    <table>
+      <tr><th>flex-direction 값</th><th>주축 방향</th></tr>
+      <tr><td><span class="mono">row</span> (기본값)</td><td>가로 → (왼쪽에서 오른쪽)</td></tr>
+      <tr><td><span class="mono">column</span></td><td>세로 ↓ (위에서 아래)</td></tr>
+    </table>
+    <div class="callout tip">
+      <span class="callout-label">💡 왜 축 개념이 중요한가</span>
+      <p>바로 다음에 배울 <span class="mono">justify-content</span>는 <strong>주축 기준</strong> 정렬, <span class="mono">align-items</span>는 <strong>교차축 기준</strong> 정렬입니다. <span class="mono">flex-direction</span>을 바꾸면 두 속성의 방향도 통째로 바뀝니다. 지금은 기본값인 <span class="mono">row</span>(가로) 기준으로 설명합니다.</p>
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section class="chapter" id="ch2">
+    <span class="chapter-eyebrow">SECTION 2</span>
+    <h2>주축 정렬 — justify-content</h2>
+    <p>flex 컨테이너 안에서 아이템들을 <strong>가로 방향(주축)</strong>으로 어떻게 배치할지 정합니다.</p>
+    <div class="demo">
+      <div class="demo-title">라이브 비교 — justify-content</div>
+      <div class="demo-css">flex-start</div>
+      <div class="fx-wrap jc-fs"><div class="fx-item">A</div><div class="fx-item">B</div><div class="fx-item">C</div></div>
+    </div>
+    <div class="demo">
+      <div class="demo-css">center</div>
+      <div class="fx-wrap jc-c"><div class="fx-item">A</div><div class="fx-item">B</div><div class="fx-item">C</div></div>
+    </div>
+    <div class="demo">
+      <div class="demo-css">flex-end</div>
+      <div class="fx-wrap jc-fe"><div class="fx-item">A</div><div class="fx-item">B</div><div class="fx-item">C</div></div>
+    </div>
+    <div class="demo">
+      <div class="demo-css">space-between</div>
+      <div class="fx-wrap jc-sb"><div class="fx-item">A</div><div class="fx-item">B</div><div class="fx-item">C</div></div>
+      <p style="font-size:12.5px; color:#8a8a8e; margin:10px 0 0;">양 끝은 벽에 붙고, 아이템 사이 간격만 균등합니다.</p>
+    </div>
+    <div class="demo">
+      <div class="demo-css">space-around</div>
+      <div class="fx-wrap jc-sa"><div class="fx-item">A</div><div class="fx-item">B</div><div class="fx-item">C</div></div>
+      <p style="font-size:12.5px; color:#8a8a8e; margin:10px 0 0;">각 아이템 좌우에 동일한 여백이 생겨서, 양 끝 여백이 가운데 간격의 절반이 됩니다.</p>
+    </div>
+    <div class="demo">
+      <div class="demo-css">space-evenly</div>
+      <div class="fx-wrap jc-se"><div class="fx-item">A</div><div class="fx-item">B</div><div class="fx-item">C</div></div>
+      <p style="font-size:12.5px; color:#8a8a8e; margin:10px 0 0;">양 끝 여백까지 포함해서 모든 간격이 완전히 동일합니다.</p>
+    </div>
+    <div class="callout tip">
+      <span class="callout-label">💡 between vs around vs evenly, 헷갈리면</span>
+      <p><span class="mono">between</span>은 "끝은 딱 붙고 사이만 균등", <span class="mono">evenly</span>는 "끝까지 포함해서 전부 균등", <span class="mono">around</span>는 그 중간(끝 여백이 사이 간격의 절반)이라고 기억하면 됩니다.</p>
+    </div>
+
+    <div class="practice" id="pr1">
+      <span class="practice-label">🛠 실습 1-1</span>
+      <h4>Flexbox로 가로 메뉴 다시 만들기</h4>
+      <p>사이트 상단의 가로 메뉴를 Flexbox로 만들어봅니다. 아래 given HTML이 시작 코드이며, <span class="mono">inline-block</span>으로 만들던 방식보다 훨씬 간단합니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;ul</span> <span class="c-attr">class=</span><span class="c-val">"menu"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;li&gt;&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span>홈<span class="c-tag">&lt;/a&gt;&lt;/li&gt;</span>
+    <span class="c-tag">&lt;li&gt;&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span>소개<span class="c-tag">&lt;/a&gt;&lt;/li&gt;</span>
+    <span class="c-tag">&lt;li&gt;&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span>문의<span class="c-tag">&lt;/a&gt;&lt;/li&gt;</span>
+<span class="c-tag">&lt;/ul&gt;</span></pre>
+      </div>
+      <div class="demo">
+        <div class="demo-title">완성 예시</div>
+        <ul class="menu-flex">
+          <li><a href="#">홈</a></li><li><a href="#">소개</a></li><li><a href="#">문의</a></li>
+        </ul>
+      </div>
+      <ul class="req-list">
+        <li><span class="mono">.menu</span>에 <span class="mono">display: flex;</span> 적용 (li의 display를 따로 안 바꿔도 가로 정렬됨)</li>
+        <li><span class="mono">list-style: none;</span>, 배경색 지정</li>
+        <li><span class="mono">justify-content: flex-start;</span> (기본값이지만 명시적으로 연습)</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.menu {
+    display: flex;
+    justify-content: flex-start;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: #1c1c1e;
+}
+
+.menu a {
+    display: block;
+    padding: 12px 18px;
+    color: white;
+    text-decoration: none;
+}</pre>
+        </div>
+      </details>
+      <div class="callout tip">
+        <span class="callout-label">💡 li의 display를 안 바꿔도 되는 이유</span>
+        <p>flex 컨테이너 <strong>바로 안의 자식</strong>은 원래 display 값이 무엇이든 상관없이 flex 규칙을 따라 배치됩니다. <span class="mono">inline-block</span> 방식에서는 <span class="mono">li</span>마다 <span class="mono">inline-block</span>을 지정해야 했지만, Flexbox는 부모에 한 줄만 쓰면 끝입니다.</p>
+      </div>
+    </div>
+    <div class="practice" id="pr1-2">
+      <span class="practice-label">🛠 실습 1-2</span>
+      <h4>모바일 하단 탭바 만들기</h4>
+      <p>모바일 쇼핑몰 화면 맨 아래에 자주 보이는 탭바(홈·검색·장바구니·마이)를 만들어봅니다. 탭 하나는 아이콘 위, 글자 아래로 쌓이고(<span class="mono">column</span>), 탭들은 가로로 고르게 퍼집니다(<span class="mono">space-around</span>).</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;nav</span> <span class="c-attr">class=</span><span class="c-val">"tabbar"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"icon"</span><span class="c-tag">&gt;</span>🏠<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>홈<span class="c-tag">&lt;/a</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"icon"</span><span class="c-tag">&gt;</span>🔍<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>검색<span class="c-tag">&lt;/a</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"icon"</span><span class="c-tag">&gt;</span>🛒<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>장바구니<span class="c-tag">&lt;/a</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"icon"</span><span class="c-tag">&gt;</span>👤<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>마이<span class="c-tag">&lt;/a</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/nav</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li><span class="mono">.tabbar</span>: <span class="mono">display: flex; justify-content: space-around;</span>, <span class="mono">width: 320px;</span>, <span class="mono">padding: 8px 0;</span>, 배경 흰색, <span class="mono">border-top: 1px solid #e4e4e7;</span></li>
+        <li><span class="mono">.tabbar a</span>: <span class="mono">display: flex; flex-direction: column; align-items: center;</span> (아이콘과 글자를 세로로 쌓고 가운데 정렬)</li>
+        <li><span class="mono">.tabbar a</span>: <span class="mono">gap: 2px;</span>, <span class="mono">font-size: 12px;</span>, 글자색 <span class="mono">#55565c</span>, <span class="mono">text-decoration: none;</span></li>
+        <li><span class="mono">.icon</span>: <span class="mono">font-size: 22px;</span></li>
+        <li><span class="mono">.tabbar a:hover</span>: 글자색 <span class="mono">#e6537a</span></li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.tabbar {
+    display: flex;
+    justify-content: space-around;
+    width: 320px;
+    padding: 8px 0;
+    background: white;
+    border-top: 1px solid #e4e4e7;
+}
+
+.tabbar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+    color: #55565c;
+    text-decoration: none;
+}
+
+.icon {
+    font-size: 22px;
+}
+
+.tabbar a:hover {
+    color: #e6537a;
+}</pre>
+        </div>
+      </details>
+    </div>
+
+    <div class="practice" id="pr1-3">
+      <span class="practice-label">🛠 실습 1-3</span>
+      <h4>세 가지 정렬로 영역 꾸미기</h4>
+      <p>같은 <span class="mono">justify-content</span>라도 값에 따라 쇼핑몰 화면의 쓰임새가 달라집니다. 가운데(<span class="mono">center</span>), 양 끝(<span class="mono">space-between</span>), 오른쪽 끝(<span class="mono">flex-end</span>) 정렬을 각각 한 영역씩 적용해봅니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"notice"</span><span class="c-tag">&gt;</span>무료배송 이벤트 진행 중!<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"price-row"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span><span class="c-tag">&gt;</span>오버핏 기능성 티셔츠<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;strong</span><span class="c-tag">&gt;</span>29,000원<span class="c-tag">&lt;/strong</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"btn-area"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;button</span> <span class="c-attr">type=</span><span class="c-val">"button"</span> <span class="c-attr">class=</span><span class="c-val">"btn cancel"</span><span class="c-tag">&gt;</span>취소<span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;button</span> <span class="c-attr">type=</span><span class="c-val">"button"</span> <span class="c-attr">class=</span><span class="c-val">"btn ok"</span><span class="c-tag">&gt;</span>장바구니 담기<span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li>세 영역(<span class="mono">.notice</span>, <span class="mono">.price-row</span>, <span class="mono">.btn-area</span>)에 모두 <span class="mono">display: flex;</span>, <span class="mono">width: 360px;</span></li>
+        <li><span class="mono">.notice</span>: <span class="mono">justify-content: center;</span>, <span class="mono">padding: 10px;</span>, 배경 <span class="mono">#fdeef2</span>, 글자색 <span class="mono">#e6537a</span>, <span class="mono">font-size: 13px;</span></li>
+        <li><span class="mono">.price-row</span>: <span class="mono">justify-content: space-between;</span>(상품명은 왼쪽, 가격은 오른쪽 끝), <span class="mono">padding: 12px 0;</span>, <span class="mono">border-bottom: 1px solid #e4e4e7;</span></li>
+        <li><span class="mono">.btn-area</span>: <span class="mono">justify-content: flex-end; gap: 8px;</span>, <span class="mono">padding: 12px 0;</span></li>
+        <li><span class="mono">.btn</span>: <span class="mono">padding: 8px 16px;</span>, <span class="mono">border: 1px solid #d4d4d8;</span>, <span class="mono">border-radius: 6px;</span>, 배경 흰색. <span class="mono">.ok</span>는 배경·테두리 <span class="mono">#e6537a</span>, 흰 글자</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.notice,
+.price-row,
+.btn-area {
+    display: flex;
+    width: 360px;
+}
+
+.notice {
+    justify-content: center;
+    padding: 10px;
+    background: #fdeef2;
+    color: #e6537a;
+    font-size: 13px;
+}
+
+.price-row {
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.btn-area {
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 0;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+    background: white;
+}
+
+.btn.ok {
+    background: #e6537a;
+    border-color: #e6537a;
+    color: white;
+}</pre>
+        </div>
+      </details>
+    </div>
+
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section class="chapter" id="ch3">
+    <span class="chapter-eyebrow">SECTION 3</span>
+    <h2>교차축 정렬 — align-items</h2>
+    <p>아이템들을 <strong>세로 방향(교차축)</strong>으로 어떻게 배치할지 정합니다. 컨테이너에 <span class="mono">height</span>가 있어야 효과가 눈에 보입니다.</p>
+    <div class="demo">
+      <div class="demo-css">align-items: flex-start;</div>
+      <div class="fx-wrap ai-wrap ai-fs"><div class="fx-item">A</div><div class="fx-item">B<br>2줄</div><div class="fx-item">C</div></div>
+    </div>
+    <div class="demo">
+      <div class="demo-css">align-items: center;</div>
+      <div class="fx-wrap ai-wrap ai-c"><div class="fx-item">A</div><div class="fx-item">B<br>2줄</div><div class="fx-item">C</div></div>
+    </div>
+    <div class="demo">
+      <div class="demo-css">align-items: flex-end;</div>
+      <div class="fx-wrap ai-wrap ai-fe"><div class="fx-item">A</div><div class="fx-item">B<br>2줄</div><div class="fx-item">C</div></div>
+    </div>
+    <div class="demo">
+      <div class="demo-css">align-items: stretch; (기본값)</div>
+      <div class="fx-wrap ai-wrap ai-st"><div class="fx-item">A</div><div class="fx-item">B<br>2줄</div><div class="fx-item">C</div></div>
+      <p style="font-size:12.5px; color:#8a8a8e; margin:10px 0 0;">따로 지정 안 하면 이게 기본값입니다 — 아이템이 컨테이너 높이만큼 자동으로 늘어납니다.</p>
+    </div>
+    <div class="callout must">
+      <span class="callout-label">⚠ align-self — 아이템 하나만 예외로</span>
+      <p>전체가 아니라 <strong>특정 아이템 하나만</strong> 다르게 정렬하고 싶다면, 그 아이템 자체에 <span class="mono">align-self</span>를 줍니다. 값 종류는 <span class="mono">align-items</span>와 동일합니다.</p>
+    </div>
+
+    <div class="practice" id="pr2">
+      <span class="practice-label">🛠 실습 2-1</span>
+      <h4>헤더 좌우 배치하기</h4>
+      <p>로고는 왼쪽, 메뉴는 오른쪽 — 실제 웹사이트 헤더에서 가장 흔한 구조를 만들어봅니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;header</span> <span class="c-attr">class=</span><span class="c-val">"site-header"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"logo"</span><span class="c-tag">&gt;</span>DAMI<span class="c-tag">&lt;/div&gt;</span>
+    <span class="c-tag">&lt;nav&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span>홈<span class="c-tag">&lt;/a&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span><span class="c-tag">&gt;</span>소개<span class="c-tag">&lt;/a&gt;</span>
+    <span class="c-tag">&lt;/nav&gt;</span>
+<span class="c-tag">&lt;/header&gt;</span></pre>
+      </div>
+      <div class="demo">
+        <div class="demo-title">완성 예시</div>
+        <div class="header-flex">
+          <div class="logo">DAMI</div>
+          <nav><a href="#">홈</a><a href="#">소개</a></nav>
+        </div>
+      </div>
+      <ul class="req-list">
+        <li><span class="mono">.site-header</span>에 <span class="mono">display: flex;</span></li>
+        <li><span class="mono">justify-content: space-between;</span>으로 로고·메뉴를 양 끝으로</li>
+        <li><span class="mono">align-items: center;</span>로 세로 가운데 정렬</li>
+        <li><span class="mono">nav</span> 안의 링크들도 <span class="mono">display: flex; gap: 18px;</span>로 가로 정렬 (Flexbox는 중첩해서 써도 됩니다)</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+}
+
+.site-header nav {
+    display: flex;
+    gap: 18px;
+}</pre>
+        </div>
+      </details>
+    </div>
+    <div class="practice" id="pr2-2">
+      <span class="practice-label">🛠 실습 2-2</span>
+      <h4>장바구니 상품 한 줄 만들기</h4>
+      <p>장바구니 화면의 상품 한 줄(썸네일 + 상품 정보 + 삭제 버튼)을 만들어봅니다. 썸네일과 정보는 왼쪽에 묶고 삭제 버튼은 오른쪽 끝에 두며, 모든 요소를 세로 가운데로 맞춥니다. 썸네일은 사진 대신 이모지를 사용합니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"cart-item"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"left"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"thumb"</span><span class="c-tag">&gt;</span>👕<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"info"</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"name"</span><span class="c-tag">&gt;</span>기능성 티셔츠<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"opt"</span><span class="c-tag">&gt;</span>블랙 / L · 1개<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"price"</span><span class="c-tag">&gt;</span>29,000원<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;button</span> <span class="c-attr">type=</span><span class="c-val">"button"</span> <span class="c-attr">class=</span><span class="c-val">"del"</span><span class="c-tag">&gt;</span>삭제<span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li><span class="mono">.cart-item</span>: <span class="mono">display: flex; justify-content: space-between; align-items: center;</span>, <span class="mono">width: 360px;</span>, <span class="mono">padding: 12px 14px;</span>, <span class="mono">border: 1px solid #e4e4e7;</span>, <span class="mono">border-radius: 10px;</span></li>
+        <li><span class="mono">.left</span>: <span class="mono">display: flex; align-items: center; gap: 12px;</span> (썸네일과 정보를 왼쪽에 묶기)</li>
+        <li><span class="mono">.thumb</span>: <span class="mono">width: 64px; height: 64px;</span>, 배경 <span class="mono">#fdeef2</span>, <span class="mono">border-radius: 8px;</span>, <span class="mono">font-size: 30px;</span> — 이모지가 박스 정중앙에 오도록 <span class="mono">display: flex; justify-content: center; align-items: center;</span></li>
+        <li><span class="mono">.name</span>은 <span class="mono">font-weight: 700;</span>, <span class="mono">.opt</span>는 <span class="mono">font-size: 12px;</span> 글자색 <span class="mono">#888</span>, <span class="mono">.price</span>는 <span class="mono">font-weight: 700;</span> 글자색 <span class="mono">#e6537a</span></li>
+        <li><span class="mono">.del</span>: <span class="mono">padding: 6px 12px;</span>, <span class="mono">border: 1px solid #d4d4d8;</span>, 배경 흰색, <span class="mono">border-radius: 6px;</span></li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 360px;
+    padding: 12px 14px;
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+}
+
+.left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.thumb {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 64px;
+    height: 64px;
+    background: #fdeef2;
+    border-radius: 8px;
+    font-size: 30px;
+}
+
+.name {
+    font-weight: 700;
+}
+
+.opt {
+    font-size: 12px;
+    color: #888;
+}
+
+.price {
+    font-weight: 700;
+    color: #e6537a;
+}
+
+.del {
+    padding: 6px 12px;
+    border: 1px solid #d4d4d8;
+    background: white;
+    border-radius: 6px;
+}</pre>
+        </div>
+      </details>
+      <div class="callout tip">
+        <span class="callout-label">💡 Flexbox는 중첩해서 씁니다</span>
+        <p><span class="mono">.cart-item</span>은 큰 두 덩어리(<span class="mono">.left</span>, <span class="mono">.del</span>)를 좌우로 나누고, <span class="mono">.left</span> 안에서 다시 Flexbox로 썸네일과 정보를 나눕니다. 덩어리마다 컨테이너를 따로 만든다고 생각하면 쉽습니다.</p>
+      </div>
+    </div>
+
+    <div class="practice" id="pr2-3">
+      <span class="practice-label">🛠 실습 2-3</span>
+      <h4>히어로 배너 가운데 정렬하기</h4>
+      <p>메인 배너 한가운데에 문구와 버튼을 모아놓는 히어로 영역을 만들어봅니다. <span class="mono">flex-direction: column</span>으로 세로로 쌓고, <span class="mono">justify-content</span>와 <span class="mono">align-items</span>를 함께 써서 가로·세로 모두 정확히 가운데로 보냅니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"hero"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"eyebrow"</span><span class="c-tag">&gt;</span>AUTUMN SALE<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;h2</span><span class="c-tag">&gt;</span>가을 신상 최대 50% 할인<span class="c-tag">&lt;/h2</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;p</span><span class="c-tag">&gt;</span>10월 31일까지 진행됩니다.<span class="c-tag">&lt;/p</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"btns"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span> <span class="c-attr">class=</span><span class="c-val">"btn main"</span><span class="c-tag">&gt;</span>쇼핑하기<span class="c-tag">&lt;/a</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span> <span class="c-attr">class=</span><span class="c-val">"btn sub"</span><span class="c-tag">&gt;</span>쿠폰 받기<span class="c-tag">&lt;/a</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li><span class="mono">.hero</span>: <span class="mono">display: flex; flex-direction: column;</span>, <span class="mono">justify-content: center; align-items: center;</span>, <span class="mono">gap: 8px;</span></li>
+        <li><span class="mono">.hero</span>: <span class="mono">height: 240px;</span>, <span class="mono">max-width: 520px;</span>, <span class="mono">border-radius: 12px;</span>, <span class="mono">text-align: center;</span>, 글자색 흰색, 배경 <span class="mono">linear-gradient(135deg, #5b6cff, #e6537a)</span></li>
+        <li><span class="mono">.eyebrow</span>: <span class="mono">font-size: 12px; letter-spacing: 2px;</span>, <span class="mono">h2</span>·<span class="mono">p</span>는 <span class="mono">margin: 0;</span></li>
+        <li><span class="mono">.btns</span>: <span class="mono">display: flex; gap: 10px;</span>, <span class="mono">margin-top: 8px;</span> (버튼 두 개는 가로로)</li>
+        <li><span class="mono">.btn</span>: <span class="mono">padding: 10px 22px;</span>, <span class="mono">border-radius: 24px;</span>, <span class="mono">text-decoration: none;</span>, <span class="mono">font-weight: 700;</span>. <span class="mono">.main</span>은 흰 배경에 글자색 <span class="mono">#e6537a</span>, <span class="mono">.sub</span>는 <span class="mono">border: 1px solid white;</span> 흰 글자</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    height: 240px;
+    max-width: 520px;
+    border-radius: 12px;
+    text-align: center;
+    color: white;
+    background-image: linear-gradient(135deg, #5b6cff, #e6537a);
+}
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.hero h2,
+.hero p {
+    margin: 0;
+}
+
+.btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.btn {
+    padding: 10px 22px;
+    border-radius: 24px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.btn.main {
+    background: white;
+    color: #e6537a;
+}
+
+.btn.sub {
+    border: 1px solid white;
+    color: white;
+}</pre>
+        </div>
+      </details>
+      <div class="callout tip">
+        <span class="callout-label">💡 column일 때 축이 바뀝니다</span>
+        <p><span class="mono">flex-direction: column</span>에서는 <span class="mono">justify-content</span>가 세로, <span class="mono">align-items</span>가 가로를 담당합니다. 두 속성의 방향이 서로 뒤바뀐다는 점을 꼭 기억하세요.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section class="chapter" id="ch4">
+    <span class="chapter-eyebrow">SECTION 4</span>
+    <h2>줄바꿈과 크기 제어</h2>
+
+    <h3 id="ch4-1">flex-wrap</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">flex-wrap: wrap;</span><span class="tag-role">한 줄에 다 안 들어가면 다음 줄로</span></div>
+      <p class="tag-why">기본값(<span class="mono">nowrap</span>)은 아이템이 아무리 많아도 <strong>한 줄에 억지로 구겨 넣습니다</strong> (넘치거나 찌그러짐). <span class="mono">wrap</span>을 주면 공간이 부족할 때 자동으로 다음 줄로 넘어갑니다.</p>
+    </div>
+    <div class="demo">
+      <div class="demo-css">flex-wrap: wrap; (컨테이너 너비를 좁게 만든 예시)</div>
+      <div class="fx-wrap wrap-demo" style="max-width:220px;">
+        <div class="fx-item">A</div><div class="fx-item">B</div><div class="fx-item">C</div><div class="fx-item">D</div>
+      </div>
+    </div>
+
+    <h3 id="ch4-2">flex-grow · flex-shrink · flex-basis</h3>
+    <table>
+      <tr><th>속성</th><th>역할</th></tr>
+      <tr><td><span class="mono">flex-grow</span></td><td>남는 공간을 <strong>얼마나 더 차지할지</strong> (비율). 0이면 안 늘어남</td></tr>
+      <tr><td><span class="mono">flex-shrink</span></td><td>공간이 부족할 때 <strong>얼마나 줄어들지</strong>. 0이면 안 줄어듦</td></tr>
+      <tr><td><span class="mono">flex-basis</span></td><td>늘어나거나 줄기 전, <strong>기본 크기</strong></td></tr>
+    </table>
+    <div class="demo">
+      <div class="demo-title">라이브 예시 — flex-grow 비율대로 공간 나눠 갖기</div>
+      <div class="demo-css">.g1{flex-grow:1;} .g2{flex-grow:2;} .g0{flex-grow:0; width:60px;}</div>
+      <div class="fx-wrap grow-demo">
+        <div class="fx-item g1">grow:1</div>
+        <div class="fx-item g2">grow:2</div>
+        <div class="fx-item g0">고정</div>
+      </div>
+      <p style="font-size:12.5px; color:#8a8a8e; margin:10px 0 0;">고정 너비 박스를 뺀 나머지 공간을 grow 값 비율(1:2)로 나눠 가집니다.</p>
+    </div>
+    <div class="callout tip">
+      <span class="callout-label">💡 실무에서 자주 쓰는 축약형 — flex: 1;</span>
+      <p><span class="mono">flex: 1;</span>은 <span class="mono">flex-grow: 1; flex-shrink: 1; flex-basis: 0;</span>을 한 번에 줄인 표현입니다. "이 아이템들이 남는 공간을 똑같이 나눠 가지세요"라는 뜻으로 정말 자주 씁니다.</p>
+    </div>
+
+    <h3 id="ch4-3">gap</h3>
+    <div class="tag-card">
+      <div class="tag-card-head"><span class="tag-name">gap</span><span class="tag-role">아이템 사이 간격</span></div>
+      <p class="tag-why">
+        flex 아이템 사이의 간격을 margin 없이 한 번에 지정합니다. <span class="mono">gap: 16px;</span>처럼 한 값을 주면 행·열 간격이 동일하게, <span class="mono">gap: 16px 8px;</span>처럼 두 값을 주면 각각 다르게 지정됩니다.
+        margin으로 간격을 줄 때 생기던 "마지막 아이템에도 여백이 남는" 문제가 없어서 실무에서 훨씬 선호됩니다.
+      </p>
+    </div>
+
+    <div class="practice" id="pr3">
+      <span class="practice-label">🛠 실습 3-1</span>
+      <h4>카드 3개 나란히 배치하기</h4>
+      <p>너비가 똑같은 카드 3개를 만들어, 화면이 좁아지면 자동으로 줄바꿈되도록 만들어봅니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card-list"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>카드 1<span class="c-tag">&lt;/div&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>카드 2<span class="c-tag">&lt;/div&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>카드 3<span class="c-tag">&lt;/div&gt;</span>
+<span class="c-tag">&lt;/div&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li><span class="mono">.card-list</span>에 <span class="mono">display: flex; flex-wrap: wrap; gap: 16px;</span></li>
+        <li><span class="mono">.card</span>에 <span class="mono">flex: 1; min-width: 160px;</span> (공간을 균등하게 나누되, 너무 좁아지면 줄바꿈)</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.card-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.card {
+    flex: 1;
+    min-width: 160px;
+    padding: 16px;
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+}</pre>
+        </div>
+      </details>
+    </div>
+    <div class="practice" id="pr3-2">
+      <span class="practice-label">🛠 실습 3-2</span>
+      <h4>해시태그 줄바꿈 배치하기</h4>
+      <p>상품 상세에 붙는 해시태그 칩들을 한 줄에 다 안 들어가면 자동으로 다음 줄로 넘어가게 만들어봅니다. 칩의 글자 길이가 제각각이어도 간격은 일정해야 합니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"chips"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"chip hot"</span><span class="c-tag">&gt;</span>#신상<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"chip"</span><span class="c-tag">&gt;</span>#기능성소재<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"chip"</span><span class="c-tag">&gt;</span>#오버핏<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"chip"</span><span class="c-tag">&gt;</span>#운동복<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"chip"</span><span class="c-tag">&gt;</span>#데일리<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"chip"</span><span class="c-tag">&gt;</span>#빠른건조<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"chip"</span><span class="c-tag">&gt;</span>#무료배송<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li><span class="mono">.chips</span>: <span class="mono">display: flex; flex-wrap: wrap;</span>, <span class="mono">gap: 8px 6px;</span> (줄 사이 8px, 칩 사이 6px), <span class="mono">width: 300px;</span>, <span class="mono">padding: 14px;</span>, <span class="mono">border: 1px solid #e4e4e7;</span>, <span class="mono">border-radius: 10px;</span></li>
+        <li><span class="mono">.chip</span>: <span class="mono">padding: 6px 14px;</span>, 배경 <span class="mono">#f4f4f5</span>, <span class="mono">border-radius: 20px;</span>, <span class="mono">font-size: 13px;</span>, 글자색 <span class="mono">#333</span></li>
+        <li><span class="mono">.chip.hot</span>: 배경 <span class="mono">#e6537a</span>, 글자색 흰색</li>
+        <li><span class="mono">.chips</span>의 <span class="mono">width</span>를 <span class="mono">200px</span> ↔ <span class="mono">400px</span>로 바꿔보며 줄바꿈이 어떻게 달라지는지 확인</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 6px;
+    width: 300px;
+    padding: 14px;
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+}
+
+.chip {
+    padding: 6px 14px;
+    background: #f4f4f5;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #333;
+}
+
+.chip.hot {
+    background: #e6537a;
+    color: white;
+}</pre>
+        </div>
+      </details>
+    </div>
+
+    <div class="practice" id="pr3-3">
+      <span class="practice-label">🛠 실습 3-3</span>
+      <h4>검색창과 버튼 한 줄로 붙이기</h4>
+      <p>쇼핑몰 상단 검색창은 "카테고리 선택 + 입력창 + 검색 버튼"이 한 줄에 놓이고, 입력창만 남는 공간을 모두 차지합니다. 늘어나는 요소와 고정 크기 요소를 구분하는 연습입니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;form</span> <span class="c-attr">class=</span><span class="c-val">"search"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;select</span> <span class="c-attr">class=</span><span class="c-val">"cate"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;option</span><span class="c-tag">&gt;</span>전체<span class="c-tag">&lt;/option</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;option</span><span class="c-tag">&gt;</span>아우터<span class="c-tag">&lt;/option</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;option</span><span class="c-tag">&gt;</span>니트<span class="c-tag">&lt;/option</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/select</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;input</span> <span class="c-attr">type=</span><span class="c-val">"text"</span> <span class="c-attr">class=</span><span class="c-val">"keyword"</span> <span class="c-attr">placeholder=</span><span class="c-val">"검색어를 입력하세요"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;button</span> <span class="c-attr">type=</span><span class="c-val">"submit"</span> <span class="c-attr">class=</span><span class="c-val">"go"</span><span class="c-tag">&gt;</span>검색<span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/form</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li><span class="mono">.search</span>: <span class="mono">display: flex; gap: 8px;</span>, <span class="mono">max-width: 480px;</span></li>
+        <li><span class="mono">.cate</span>: <span class="mono">width: 100px;</span> 고정 (<span class="mono">padding: 10px; border: 1px solid #d4d4d8; border-radius: 8px;</span>)</li>
+        <li><span class="mono">.keyword</span>: <span class="mono">flex: 1;</span>로 남는 공간을 모두 차지, <span class="mono">min-width: 0;</span>, <span class="mono">padding: 10px 12px;</span>, <span class="mono">border: 1px solid #d4d4d8;</span>, <span class="mono">border-radius: 8px;</span></li>
+        <li><span class="mono">.go</span>: <span class="mono">width: 72px;</span> 고정, 배경 <span class="mono">#e6537a</span>, 흰 글자, <span class="mono">border: none;</span>, <span class="mono">border-radius: 8px;</span>, <span class="mono">font-weight: 700;</span></li>
+        <li><span class="mono">.search</span> 폭을 바꿔도 <span class="mono">.cate</span>와 <span class="mono">.go</span>의 너비는 그대로이고 <span class="mono">.keyword</span>만 늘고 줄어드는지 확인 (세 요소의 높이가 같은 것은 <span class="mono">align-items</span>의 기본값 <span class="mono">stretch</span> 덕분)</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.search {
+    display: flex;
+    gap: 8px;
+    max-width: 480px;
+}
+
+.cate {
+    width: 100px;
+    padding: 10px;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+}
+
+.keyword {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+}
+
+.go {
+    width: 72px;
+    background: #e6537a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+}</pre>
+        </div>
+      </details>
+      <div class="callout tip">
+        <span class="callout-label">💡 min-width: 0;은 왜?</span>
+        <p><span class="mono">input</span>은 기본 너비를 가지고 있어서, 컨테이너가 아주 좁아지면 줄어들지 못하고 밖으로 삐져나올 수 있습니다. <span class="mono">min-width: 0;</span>을 주면 필요한 만큼 줄어들 수 있습니다.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section class="chapter" id="ch5">
+    <span class="chapter-eyebrow">SECTION 5</span>
+    <h2>실전 종합</h2>
+    <p>지금까지 배운 걸 합쳐서, 상품 목록처럼 <strong>여러 카드가 나열되고 화면 크기에 따라 줄바꿈되는</strong> 레이아웃을 완성해봅니다.</p>
+
+    <div class="demo">
+      <div class="demo-title">완성 예시</div>
+      <div class="card-row">
+        <div class="card-flex"><img><h4>무선 이어폰</h4><div class="price">89,000원</div></div>
+        <div class="card-flex"><img><h4>블루투스 스피커</h4><div class="price">65,000원</div></div>
+        <div class="card-flex"><img><h4>보조배터리</h4><div class="price">32,000원</div></div>
+      </div>
+    </div>
+
+    <div class="practice" id="pr4">
+      <span class="practice-label">🛠 실습 4-1</span>
+      <h4>반응형 카드 목록 완성하기</h4>
+      <p>상품 카드 4개를 Flexbox로 배치해서, 브라우저 창 크기를 줄였다 늘렸다 하면서 카드가 줄바꿈되는지 직접 확인해봅니다. 아래 given HTML을 그대로 사용합니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"product-list"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;img</span> <span class="c-attr">src=</span><span class="c-val">"https://picsum.photos/id/1018/600/400"</span> <span class="c-attr">alt=</span><span class="c-val">"상품 이미지"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h4</span><span class="c-tag">&gt;</span>무선 이어폰<span class="c-tag">&lt;/h4</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"price"</span><span class="c-tag">&gt;</span>89,000원<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;img</span> <span class="c-attr">src=</span><span class="c-val">"https://picsum.photos/id/1025/400/300"</span> <span class="c-attr">alt=</span><span class="c-val">"상품 이미지"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h4</span><span class="c-tag">&gt;</span>블루투스 스피커<span class="c-tag">&lt;/h4</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"price"</span><span class="c-tag">&gt;</span>65,000원<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;img</span> <span class="c-attr">src=</span><span class="c-val">"https://picsum.photos/id/1035/400/300"</span> <span class="c-attr">alt=</span><span class="c-val">"상품 이미지"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h4</span><span class="c-tag">&gt;</span>보조배터리<span class="c-tag">&lt;/h4</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"price"</span><span class="c-tag">&gt;</span>32,000원<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;img</span> <span class="c-attr">src=</span><span class="c-val">"https://picsum.photos/id/1043/400/300"</span> <span class="c-attr">alt=</span><span class="c-val">"상품 이미지"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h4</span><span class="c-tag">&gt;</span>스마트 워치<span class="c-tag">&lt;/h4</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"price"</span><span class="c-tag">&gt;</span>129,000원<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li>사진 주소는 given HTML에 이미 들어 있습니다: <span class="mono">https://picsum.photos/id/1018/600/400</span>, <span class="mono">https://picsum.photos/id/1025/400/300</span>, <span class="mono">https://picsum.photos/id/1035/400/300</span>, <span class="mono">https://picsum.photos/id/1043/400/300</span></li>
+        <li><span class="mono">.product-list</span>: <span class="mono">display: flex; flex-wrap: wrap; gap: 16px;</span></li>
+        <li><span class="mono">.card</span>: <span class="mono">flex: 1; min-width: 180px;</span>, <span class="mono">padding: 14px;</span>, <span class="mono">border: 1px solid #e4e4e7;</span>, <span class="mono">border-radius: 12px;</span></li>
+        <li><span class="mono">.card img</span>: <span class="mono">width: 100%; height: 140px;</span>, <span class="mono">object-fit: cover;</span>, <span class="mono">display: block;</span>, <span class="mono">border-radius: 8px;</span>, <span class="mono">margin-bottom: 10px;</span></li>
+        <li><span class="mono">h4</span>는 <span class="mono">margin: 0 0 4px;</span>, <span class="mono">.price</span>는 <span class="mono">font-weight: 700;</span> 글자색 <span class="mono">#e6537a</span></li>
+        <li>브라우저 폭을 줄여보면서 한 줄에 몇 개씩 배치되는지 관찰 (마지막 줄 카드가 어떻게 늘어나는지도 확인)</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.product-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.card {
+    flex: 1;
+    min-width: 180px;
+    padding: 14px;
+    border: 1px solid #e4e4e7;
+    border-radius: 12px;
+}
+
+.card img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    display: block;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.card h4 {
+    margin: 0 0 4px;
+}
+
+.price {
+    font-weight: 700;
+    color: #e6537a;
+}</pre>
+        </div>
+      </details>
+    </div>
+    <div class="practice" id="pr4-2">
+      <span class="practice-label">🛠 실습 4-2</span>
+      <h4>카드 버튼 아래로 맞추기</h4>
+      <p>설명 글 길이가 서로 다른 카드 3개를 나란히 놓았을 때, 구매 버튼이 모두 카드 맨 아래에 같은 높이로 맞춰지도록 만들어봅니다. 카드 자체를 세로 Flexbox로 만드는 것이 핵심입니다. 사진 대신 이모지를 사용합니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card-list"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"emoji"</span><span class="c-tag">&gt;</span>🎧<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h4</span><span class="c-tag">&gt;</span>무선 이어폰<span class="c-tag">&lt;/h4</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;p</span> <span class="c-attr">class=</span><span class="c-val">"desc"</span><span class="c-tag">&gt;</span>노이즈 캔슬링을 지원하고 최대 24시간까지 재생됩니다. 케이스 충전으로 일주일을 거뜬히 씁니다.<span class="c-tag">&lt;/p</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span> <span class="c-attr">class=</span><span class="c-val">"buy"</span><span class="c-tag">&gt;</span>구매하기<span class="c-tag">&lt;/a</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"emoji"</span><span class="c-tag">&gt;</span>🔊<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h4</span><span class="c-tag">&gt;</span>블루투스 스피커<span class="c-tag">&lt;/h4</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;p</span> <span class="c-attr">class=</span><span class="c-val">"desc"</span><span class="c-tag">&gt;</span>방수 지원.<span class="c-tag">&lt;/p</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span> <span class="c-attr">class=</span><span class="c-val">"buy"</span><span class="c-tag">&gt;</span>구매하기<span class="c-tag">&lt;/a</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"card"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"emoji"</span><span class="c-tag">&gt;</span>🔋<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h4</span><span class="c-tag">&gt;</span>보조배터리<span class="c-tag">&lt;/h4</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;p</span> <span class="c-attr">class=</span><span class="c-val">"desc"</span><span class="c-tag">&gt;</span>10,000mAh 대용량, 고속 충전 지원.<span class="c-tag">&lt;/p</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href=</span><span class="c-val">"#"</span> <span class="c-attr">class=</span><span class="c-val">"buy"</span><span class="c-tag">&gt;</span>구매하기<span class="c-tag">&lt;/a</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li><span class="mono">.card-list</span>: <span class="mono">display: flex; gap: 14px;</span>, <span class="mono">max-width: 620px;</span></li>
+        <li><span class="mono">.card</span>: <span class="mono">flex: 1;</span>, <span class="mono">display: flex; flex-direction: column;</span>, <span class="mono">padding: 16px;</span>, <span class="mono">border: 1px solid #e4e4e7;</span>, <span class="mono">border-radius: 12px;</span></li>
+        <li><span class="mono">.emoji</span>: <span class="mono">font-size: 36px;</span>, <span class="mono">text-align: center;</span>, 배경 <span class="mono">#f4f4f5;</span>, <span class="mono">padding: 14px;</span>, <span class="mono">border-radius: 10px;</span>, <span class="mono">margin-bottom: 10px;</span></li>
+        <li><span class="mono">.desc</span>: <span class="mono">flex-grow: 1;</span>(남는 세로 공간을 모두 차지해서 버튼을 아래로 밀어냄), <span class="mono">margin: 0 0 12px;</span>, <span class="mono">font-size: 13px;</span>, 글자색 <span class="mono">#666</span></li>
+        <li><span class="mono">.buy</span>: 배경 <span class="mono">#e6537a</span>, 흰 글자, <span class="mono">text-align: center;</span>, <span class="mono">padding: 10px;</span>, <span class="mono">border-radius: 8px;</span>, <span class="mono">text-decoration: none;</span>, <span class="mono">font-weight: 700;</span></li>
+        <li>설명 글 길이가 달라도 세 카드의 높이가 같고, 버튼이 모두 같은 높이에 있는지 확인</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.card-list {
+    display: flex;
+    gap: 14px;
+    max-width: 620px;
+}
+
+.card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid #e4e4e7;
+    border-radius: 12px;
+}
+
+.emoji {
+    font-size: 36px;
+    text-align: center;
+    background: #f4f4f5;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.card h4 {
+    margin: 0 0 6px;
+}
+
+.desc {
+    flex-grow: 1;
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #666;
+}
+
+.buy {
+    background: #e6537a;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+}</pre>
+        </div>
+      </details>
+    </div>
+
+    <div class="practice" id="pr4-3">
+      <span class="practice-label">🛠 실습 4-3</span>
+      <h4>상품 상세 상단 영역 만들기</h4>
+      <p>상품 상세 페이지 맨 위의 "사진 + 상품 정보" 영역을 만들어봅니다. 화면이 넓으면 사진과 정보가 나란히, 좁으면 위아래로 쌓이도록 <span class="mono">flex-wrap</span>과 <span class="mono">flex-basis</span>를 함께 사용합니다. 정보 영역 안에서도 Flexbox를 중첩해서 씁니다.</p>
+      <div class="html-given">
+        <span class="html-given-label">given HTML</span>
+<pre class="code-block"><span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"detail"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"photo"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;img</span> <span class="c-attr">src=</span><span class="c-val">"https://picsum.photos/id/1018/600/400"</span> <span class="c-attr">alt=</span><span class="c-val">"상품 사진"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"summary"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;h2</span><span class="c-tag">&gt;</span>오버핏 기능성 티셔츠<span class="c-tag">&lt;/h2</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"price"</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;span</span> <span class="c-attr">class=</span><span class="c-val">"old"</span><span class="c-tag">&gt;</span>39,000원<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span> <span class="c-tag">&lt;strong</span><span class="c-tag">&gt;</span>29,000원<span class="c-tag">&lt;/strong</span><span class="c-tag">&gt;</span><span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"sizes"</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;span</span><span class="c-tag">&gt;</span>S<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;span</span><span class="c-tag">&gt;</span>M<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;span</span><span class="c-tag">&gt;</span>L<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;span</span><span class="c-tag">&gt;</span>XL<span class="c-tag">&lt;/span</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class=</span><span class="c-val">"actions"</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;button</span> <span class="c-attr">type=</span><span class="c-val">"button"</span> <span class="c-attr">class=</span><span class="c-val">"cart"</span><span class="c-tag">&gt;</span>장바구니<span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;button</span> <span class="c-attr">type=</span><span class="c-val">"button"</span> <span class="c-attr">class=</span><span class="c-val">"buy"</span><span class="c-tag">&gt;</span>바로 구매<span class="c-tag">&lt;/button</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/div</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li>사진 주소는 given HTML에 이미 들어 있습니다: <span class="mono">https://picsum.photos/id/1018/600/400</span></li>
+        <li><span class="mono">.detail</span>: <span class="mono">display: flex; flex-wrap: wrap; gap: 24px;</span>, <span class="mono">max-width: 720px;</span></li>
+        <li><span class="mono">.photo</span>, <span class="mono">.summary</span> 모두 <span class="mono">flex: 1 1 280px;</span> (기본 폭 280px, 남으면 늘어나고 모자라면 줄바꿈)</li>
+        <li><span class="mono">.photo img</span>: <span class="mono">width: 100%; display: block; border-radius: 12px;</span></li>
+        <li><span class="mono">.old</span>: <span class="mono">text-decoration: line-through;</span>, 글자색 <span class="mono">#999</span>. <span class="mono">.price strong</span>: <span class="mono">font-size: 22px;</span>, 글자색 <span class="mono">#e6537a</span></li>
+        <li><span class="mono">.sizes</span>: <span class="mono">display: flex; gap: 8px;</span>, <span class="mono">margin: 16px 0;</span>. <span class="mono">.sizes span</span>: <span class="mono">width: 36px; height: 36px;</span>, <span class="mono">border: 1px solid #d4d4d8;</span>, <span class="mono">border-radius: 6px;</span>, 글자를 박스 정중앙에 (<span class="mono">display: flex; justify-content: center; align-items: center;</span>)</li>
+        <li><span class="mono">.actions</span>: <span class="mono">display: flex; gap: 8px;</span>. <span class="mono">.actions button</span>: <span class="mono">flex: 1;</span>, <span class="mono">padding: 12px;</span>, <span class="mono">border-radius: 8px;</span>, <span class="mono">border: 1px solid #e6537a;</span>, 배경 흰색, 글자색 <span class="mono">#e6537a</span>. <span class="mono">.actions .buy</span>만 배경 <span class="mono">#e6537a</span>, 흰 글자</li>
+        <li>브라우저 창 폭을 줄였다 늘렸다 하며 사진과 정보가 나란히/위아래로 바뀌는지 확인</li>
+      </ul>
+      <details>
+        <summary>정답 예시 보기</summary>
+        <div class="solution-body">
+<pre class="code-block">.detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    max-width: 720px;
+}
+
+.photo,
+.summary {
+    flex: 1 1 280px;
+}
+
+.photo img {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+}
+
+.summary h2 {
+    margin: 0 0 8px;
+}
+
+.old {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.price strong {
+    font-size: 22px;
+    color: #e6537a;
+}
+
+.sizes {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.sizes span {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+.actions button {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #e6537a;
+    border-radius: 8px;
+    background: white;
+    color: #e6537a;
+    font-weight: 700;
+}
+
+.actions .buy {
+    background: #e6537a;
+    color: white;
+}</pre>
+        </div>
+      </details>
+    </div>
+
+  </section>
+
+  <footer class="doc-footer">
+    CSS — Flexbox · 다음 교안에서는 Grid를 다룹니다.
+  </footer>
+</main>
+
+</body>
+</html>
