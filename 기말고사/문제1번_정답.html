@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>문제 1. 가을 이벤트 섹션</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 20px 0; }
+  .wrap {
+    width: 900px;
+    margin: 0 auto;
+    padding: 40px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+  }
+  .headline { text-align: center; margin-bottom: 36px; }
+  .headline h1 { margin: 0; font-size: 38px; font-weight: 900; color: #000; }
+  .headline p { margin: 6px 0 0; font-size: 14px; color: #888; }
+  .cards { display: flex; gap: 20px; }
+  .card { flex: 1; background: #fff; border: 1px solid #e0e0e0; }
+  .thumb { height: 180px; }
+  .c1 { background: #7d2538; }
+  .c2 { background: #c7962b; }
+  .c3 { background: #3a6b4a; }
+  .body { padding: 20px 18px 24px; text-align: center; }
+  .num { font-size: 30px; font-weight: 800; color: #000; margin-bottom: 8px; }
+  .title { font-size: 17px; font-weight: bold; margin-bottom: 8px; }
+  .desc { font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 18px; }
+  .btn {
+    display: inline-block;
+    border: 1.5px solid #000;
+    background: #fff;
+    padding: 9px 22px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #000;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="headline">
+      <h1>AUTUMN EVENT</h1>
+      <p>Fall into Style</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="thumb c1"></div>
+        <div class="body">
+          <div class="num">01</div>
+          <div class="title">신규 가입 혜택</div>
+          <div class="desc">회원가입 시 10,000 원<br>할인 쿠폰 즉시 발급</div>
+          <span class="btn">자세히 보기</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb c2"></div>
+        <div class="body">
+          <div class="num">02</div>
+          <div class="title">가을 신상품</div>
+          <div class="desc">2026 F/W 컬렉션<br>전 품목 20% 할인</div>
+          <span class="btn">자세히 보기</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb c3"></div>
+        <div class="body">
+          <div class="num">03</div>
+          <div class="title">무료 배송</div>
+          <div class="desc">5 만원 이상 구매 시<br>전국 무료 배송 제공</div>
+          <span class="btn">자세히 보기</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

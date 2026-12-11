@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS — 변수·효과·초기화</title>
+<style>
+  :root{
+    --bg:#fafafa;--panel:#1e1e1e;--accent:#e6537a;--accent-dim:#e6537a26;
+    --ink:#1c1c1e;--ink-soft:#55565c;--line:#e4e4e7;--code-bg:#1e1e1e;--code-ink:#d4d4d4;
+    --warn-bg:#fff4e5;--warn-line:#f0b429;--tip-bg:#fdeef2;--tip-line:#e6537a;
+    --tag-bg:#fdeef2;--tag-line:#e6537a;--practice-bg:#eafaf0;--practice-line:#16a34a;--practice-chip:#d4f5df;--practice-ink:#0f7a38;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html, body{max-width:100%; overflow-x:hidden;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh;}
+  code, kbd, .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;}
+  nav.toc{width:280px;flex-shrink:0;background:var(--panel);color:#cccccc;position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 0 40px;}
+  nav.toc .toc-header{padding:0 24px 20px;border-bottom:1px solid #3c3c3c;margin-bottom:8px;}
+  nav.toc .toc-header .dots{display:flex;gap:6px;margin-bottom:14px;}
+  nav.toc .toc-header .dots span{width:10px;height:10px;border-radius:50%;background:#5a5a5a;}
+  nav.toc .toc-header h1{font-size:15px;font-weight:600;margin:0 0 4px;color:#fff;line-height:1.4;}
+  nav.toc .toc-header p{font-size:12px;color:#9d9d9d;margin:0;}
+  nav.toc ul{list-style:none;margin:0;padding:8px 0;}
+  nav.toc li a{display:block;padding:8px 24px;color:#cccccc;text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:background .15s, color .15s;}
+  nav.toc li a:hover{background:#2a2d2e;color:#fff;}
+  nav.toc li a.section-link{font-weight:600;color:#fff;padding-top:15px;font-size:13.5px;}
+  nav.toc li a.practice-link{color:#7fe0a3;padding-left:36px;font-size:12px;}
+  nav.toc li a:not(.section-link):not(.practice-link){padding-left:36px;color:#a8a8a8;font-size:12.5px;}
+  main{flex:1;min-width:0;width:100%;max-width:920px;padding:56px 64px 120px;}
+  .doc-title{font-size:32px;font-weight:700;letter-spacing:-0.02em;margin:0 0 10px;}
+  .doc-sub{font-size:16px;color:var(--ink-soft);margin:0 0 48px;line-height:1.6;}
+  section.chapter{margin-bottom:56px;padding-top:24px;}
+  section.chapter:first-of-type{padding-top:0;}
+  .chapter-eyebrow{display:inline-block;font-size:12.5px;color:var(--accent);background:var(--accent-dim);padding:4px 10px;border-radius:4px;margin-bottom:12px;font-weight:600;}
+  h2{font-size:25px;font-weight:700;margin:0 0 18px;letter-spacing:-0.01em;border-bottom:2px solid var(--ink);padding-bottom:14px;}
+  h3{font-size:18.5px;font-weight:700;margin:32px 0 12px;color:var(--ink);}
+  h4{font-size:15.5px;font-weight:700;margin:18px 0 8px;color:var(--ink);}
+  p{font-size:15px;line-height:1.85;color:#2c2c30;margin:0 0 14px;}
+  ul, ol{font-size:15px;line-height:1.85;color:#2c2c30;padding-left:22px;margin:0 0 16px;}
+  li{margin-bottom:6px;}
+  strong{color:var(--ink); font-weight:700;}
+  .callout{border-radius:8px;padding:16px 18px;margin:18px 0 22px;font-size:14.5px;line-height:1.75;}
+  .callout p:last-child{margin-bottom:0;}
+  .callout-label{font-weight:700;font-size:13px;display:block;margin-bottom:4px;}
+  .callout.tip{background:var(--tip-bg);border-left:4px solid var(--tip-line);}
+  .callout.tip .callout-label{color:#c23763;}
+  .callout.must{background:var(--warn-bg);border-left:4px solid var(--warn-line);}
+  .callout.must .callout-label{color:#b4740e;}
+  table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:14px;}
+  th, td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);}
+  th{background:#f4f4f6;font-weight:700;color:var(--ink);font-size:13px;}
+  td{color:#3a3a3e;}
+  pre.code-block{background:var(--code-bg);color:var(--code-ink);padding:18px 20px;border-radius:8px;overflow-x:auto;max-width:100%;font-size:13.5px;line-height:1.7;margin:14px 0 20px;}
+  pre.code-block .c-prop{color:#9cdcfe;}
+  pre.code-block .c-val{color:#ce9178;}
+  pre.code-block .c-cmt{color:#6a9955;}
+  pre.code-block .c-tag{color:#569cd6;}
+  pre.code-block .c-attr{color:#9cdcfe;}
+  .tag-card{border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:12px;background:#fff;}
+  .tag-card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+  .tag-name{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:14.5px;font-weight:700;color:#c23763;background:var(--tag-bg);border:1px solid var(--tag-line);padding:3px 10px;border-radius:6px;word-break:break-word;}
+  .tag-role{font-size:12.5px;font-weight:600;color:#8a8a8e;}
+  .tag-why{font-size:14px;color:#4a4a4e;line-height:1.75;margin:0;}
+  .practice{border:1px solid #b9ecc9;background:var(--practice-bg);border-radius:12px;padding:22px 24px;margin:30px 0 44px;}
+  .practice-label{display:inline-block;font-size:12px;font-weight:700;color:var(--practice-ink);background:var(--practice-chip);padding:4px 10px;border-radius:4px;margin-bottom:10px;}
+  .practice h4{margin-top:0;font-size:18px;color:var(--practice-ink);}
+  .practice .req-list{background:#fff;border-radius:8px;padding:14px 18px 14px 34px;margin:14px 0;}
+  .practice .html-given{background:#fff;border:1px solid #e4d9c9;border-radius:8px;padding:12px 14px;margin:12px 0;}
+  .practice .html-given-label{font-size:11.5px;font-weight:700;color:#a3712f;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;display:block;}
+  .practice details{margin-top:16px;}
+  .practice summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--practice-ink);padding:10px 14px;background:#fff;border:1px solid #b9ecc9;border-radius:8px;list-style:none;}
+  .practice summary::-webkit-details-marker{display:none;}
+  .practice summary::before{content:"▸ ";}
+  .practice details[open] summary::before{content:"▾ ";}
+  .practice details[open] summary{border-radius:8px 8px 0 0;margin-bottom:0;}
+  .practice .solution-body{background:#fff;border:1px solid #b9ecc9;border-top:none;border-radius:0 0 8px 8px;padding:16px 18px;}
+  .practice .solution-body pre{margin:8px 0 0;}
+  .demo{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:16px 0 26px;}
+  .demo-title{font-size:12.5px;font-weight:700;color:#8a8a8e;text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px;}
+  .demo-css{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:12px;color:#4a4a4e;background:#f4f4f6;padding:4px 10px;border-radius:5px;margin-bottom:10px;display:inline-block;}
+  .demo-row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;}
+  .demo-col{flex:1;min-width:200px;}
+
+  /* 변수 데모 — 색상 스와치 */
+  .var-swatch-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .var-swatch{flex:1;min-width:120px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;}
+  .var-swatch .chip{width:100%;height:46px;border-radius:6px;margin-bottom:8px;}
+  .var-swatch .name{font-size:12.5px;font-weight:700;color:#55565c;font-family:"SFMono-Regular",Consolas,monospace;}
+  .var-swatch .hex{font-size:11.5px;color:#8a8a8e;margin-top:2px;}
+
+  /* 변수 전/후 데모 버튼 */
+  .btn-demo{display:inline-block;padding:10px 18px;border-radius:6px;color:#fff;font-weight:600;font-size:14px;margin:4px 6px 4px 0;}
+  .btn-primary{background:#e6537a;}
+  .btn-ghost{background:transparent;color:#e6537a;border:1.5px solid #e6537a;}
+  .btn-outline{background:#fff;color:#1c1c1e;border:1.5px solid #1c1c1e;}
+
+  /* 그림자 데모 */
+  .shadow-row{display:flex;gap:18px;flex-wrap:wrap;}
+  .shadow-card{flex:1;min-width:140px;background:#fff;border-radius:10px;padding:18px;text-align:center;font-size:13px;font-weight:600;color:#55565c;}
+  .shadow-sm{box-shadow:0 1px 2px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.1);}
+  .shadow-md{box-shadow:0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);}
+  .shadow-lg{box-shadow:0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);}
+  .shadow-xl{box-shadow:0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04);}
+  .shadow-inner{box-shadow:inset 0 2px 4px rgba(0,0,0,0.15);background:#f4f4f6;}
+
+  /* 그라디언트 데모 */
+  .grad-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .grad-card{flex:1;min-width:140px;height:110px;border-radius:10px;padding:14px;color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:flex-end;}
+  .grad-1{background:linear-gradient(135deg, #e6537a, #f0b429);}
+  .grad-2{background:linear-gradient(to bottom, #0098ff, #e6537a);}
+  .grad-3{background:radial-gradient(circle at top left, #16a34a, #0f7a38);}
+  .grad-4{background:linear-gradient(90deg, #1c1c1e 0%, #1c1c1e 60%, transparent 60%, transparent 100%), #e6537a;}
+
+  /* 필터 데모 */
+  .filter-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .filter-cell{flex:1;min-width:120px;text-align:center;}
+  .filter-img{width:100%;height:80px;background:linear-gradient(135deg,#e6537a,#f0b429,#0098ff);border-radius:8px;margin-bottom:6px;}
+  .filter-cell .name{font-size:12px;font-family:"SFMono-Regular",Consolas,monospace;color:#55565c;}
+  .f-blur{filter:blur(3px);}
+  .f-bright{filter:brightness(1.4);}
+  .f-gray{filter:grayscale(1);}
+  .f-sepia{filter:sepia(0.8);}
+  .f-hue{filter:hue-rotate(90deg);}
+  .f-drop{filter:drop-shadow(0 6px 10px rgba(0,0,0,0.35));}
+
+  /* backdrop-filter 데모 */
+  .backdrop-demo{position:relative;height:160px;border-radius:12px;overflow:hidden;background:
+     linear-gradient(135deg,#e6537a 0%,#f0b429 50%,#0098ff 100%);
+     display:flex;align-items:center;justify-content:center;}
+  .backdrop-glass{position:absolute;inset:40px 40px 40px 40px;border-radius:10px;
+     background:rgba(255,255,255,0.18); backdrop-filter:blur(10px);
+     -webkit-backdrop-filter:blur(10px);
+     border:1px solid rgba(255,255,255,0.4);
+     display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;}
+
+  /* clip-path 데모 */
+  .clip-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .clip-cell{flex:1;min-width:120px;text-align:center;}
+  .clip-shape{width:100%;height:100px;background:linear-gradient(135deg,#e6537a,#f0b429);margin-bottom:6px;}
+  .clip-circle{clip-path:circle(45%);}
+  .clip-tri{clip-path:polygon(50% 0, 0 100%, 100% 100%);}
+  .clip-arrow{clip-path:polygon(0 20%, 60% 20%, 60% 0, 100% 50%, 60% 100%, 60% 80%, 0 80%);}
+  .clip-slant{clip-path:polygon(0 0, 100% 0, 100% 80%, 0 100%);}
+  .clip-cell .name{font-size:12px;font-family:"SFMono-Regular",Consolas,monospace;color:#55565c;}
+
+  /* reset 전/후 데모 */
+  .reset-demo{display:flex;gap:18px;flex-wrap:wrap;}
+  .reset-col{flex:1;min-width:230px;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;}
+  .reset-col .lbl{font-size:11.5px;font-weight:700;color:#8a8a8e;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;}
+  .reset-col h5{font-size:16px;font-weight:700;margin:4px 0 6px;color:#1c1c1e;}
+  .reset-col ul.demolist{padding-left:28px;font-size:13.5px;}
+  .reset-col.after h5{margin:0;font-size:16px;}
+  .reset-col.after ul.demolist{padding:0;list-style:none;font-size:13.5px;}
+
+  .divider{border:none;border-top:1px solid var(--line);margin:36px 0;}
+  footer.doc-footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:#9a9a9e;}
+
+  @media (max-width: 860px){ nav.toc{display:none;} main{padding:40px 24px 100px;} }
+  @media (max-width: 640px){
+    main{padding:28px 18px 80px;} .doc-title{font-size:24px;} .doc-sub{font-size:14.5px;margin-bottom:34px;}
+    h2{font-size:19px;padding-bottom:10px;} h3{font-size:16px;margin:26px 0 10px;} p, ul, ol{font-size:14px;}
+    table{display:block;overflow-x:auto;font-size:12.5px;}
+    pre.code-block{white-space:pre-wrap;word-break:break-word;font-size:12px;padding:14px 14px;}
+    .tag-card{padding:13px 14px;} .practice{padding:16px 16px;} .demo{padding:16px 16px;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="toc">
+  <div class="toc-header">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <h1>CSS — 변수·효과·초기화</h1>
+    <p>유지보수가 쉬운 세련된 CSS</p>
+  </div>
+  <ul>
+    <li><a class="section-link" href="#ch1">1. CSS 변수</a></li>
+    <li><a href="#ch1-1">왜 변수가 필요한가</a></li>
+    <li><a href="#ch1-2">선언과 사용 — var()</a></li>
+    <li><a href="#ch1-3">:root 전역 변수</a></li>
+    <li><a href="#ch1-4">fallback 값</a></li>
+    <li><a href="#ch1-5">실전 — 색상·간격 토큰</a></li>
+    <li><a class="practice-link" href="#pr1-1">🛠 실습 1-1 — 하드코딩 색상을 변수로</a></li>
+    <li><a class="practice-link" href="#pr1-2">🛠 실습 1-2 — 간격 토큰 만들기</a></li>
+
+    <li><a class="section-link" href="#ch2">2. CSS 효과</a></li>
+    <li><a href="#ch2-1">그림자 — box-shadow</a></li>
+    <li><a href="#ch2-2">그라디언트</a></li>
+    <li><a href="#ch2-3">필터 — filter</a></li>
+    <li><a href="#ch2-4">backdrop-filter — 유리 효과</a></li>
+    <li><a href="#ch2-5">clip-path — 모양 자르기</a></li>
+    <li><a class="practice-link" href="#pr2-1">🛠 실습 2-1 — 고급 카드 디자인</a></li>
+    <li><a class="practice-link" href="#pr2-2">🛠 실습 2-2 — 유리 효과 히어로 배너</a></li>
+    <li><a class="practice-link" href="#pr2-3">🛠 실습 2-3 — clip-path로 섹션 구분</a></li>
+
+    <li><a class="section-link" href="#ch3">3. CSS 초기화 — CDN</a></li>
+    <li><a href="#ch3-1">왜 초기화가 필요한가</a></li>
+    <li><a href="#ch3-2">reset vs normalize</a></li>
+    <li><a href="#ch3-3">CDN으로 쓰는 방법</a></li>
+    <li><a href="#ch3-4">실무 패턴 — 조합</a></li>
+    <li><a class="practice-link" href="#pr3-1">🛠 실습 3-1 — reset 적용 전/후 비교</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="doc-title">CSS — 변수·효과·초기화</div>
+  <p class="doc-sub">
+    같은 결과를 내는 CSS라도 <strong>유지보수가 쉬운 코드</strong>와 <strong>디자인 완성도가 높은 코드</strong>는 따로 있습니다.
+    변수로 값을 토큰화하고, 그림자·그라디언트·필터로 디테일을 올리고, 초기화로 브라우저마다 다른 기본값을 통일하는 것 — 이 세 가지가 "혼자 쓰는 CSS"에서 "실무용 CSS"로 넘어가는 분기점입니다.
+  </p>
+
+  <!-- ================= 1 ================= -->
+  <section class="chapter" id="ch1">
+    <span class="chapter-eyebrow">SECTION 1</span>
+    <h2>CSS 변수 (사용자 지정 속성)</h2>
+
+    <h3 id="ch1-1">왜 변수가 필요한가</h3>
+    <p>
+      쇼핑몰 사이트를 만들다 보면 같은 색상이 수십 군데에 반복됩니다. 헤더 로고 색, 버튼 배경, 링크 호버, 가격 강조, 배지 테두리…
+      이 색을 디자이너가 "다음 시즌부터 조금 더 톤다운 해주세요"라고 하면, 그 값을 쓰는 곳을 <strong>전부 찾아서 바꿔야</strong> 합니다. 10군데면 다행이고 50군데 100군데도 흔합니다.
+    </p>
+    <p>
+      CSS 변수는 이런 반복되는 값에 <strong>이름을 붙여 한 곳에서 관리</strong>할 수 있게 해줍니다.
+      색이 바뀌면 변수 하나만 고치면 되고, 다크모드·테마 전환 같은 기능도 자연스럽게 만들 수 있습니다.
+    </p>
+    <div class="callout tip">
+      <span class="callout-label">💡 TIP</span>
+      <p>CSS 변수는 "Sass/Less 같은 전처리기"의 변수와 달리, <strong>브라우저가 실시간으로 해석</strong>합니다. 그래서 JS로 바꿔서 다크모드 토글을 만들거나, 미디어쿼리 안에서 값만 다시 정의하는 것도 가능합니다.</p>
+    </div>
+
+    <h3 id="ch1-2">선언과 사용 — <code>var()</code></h3>
+    <p>
+      CSS 변수의 이름은 <strong>두 개의 하이픈</strong>(<code>--</code>)으로 시작합니다. 사용할 때는 <code>var(--이름)</code> 형식으로 꺼내 씁니다.
+    </p>
+<pre class="code-block"><span class="c-cmt">/* 선언 — 선택자 안에 --이름: 값 */</span>
+<span class="c-tag">.card</span> {
+    <span class="c-prop">--card-bg</span>: <span class="c-val">#fff</span>;
+    <span class="c-prop">--card-radius</span>: <span class="c-val">12px</span>;
+}
+
+<span class="c-cmt">/* 사용 — var(--이름) */</span>
+<span class="c-tag">.card</span> {
+    <span class="c-prop">background</span>: <span class="c-val">var(--card-bg)</span>;
+    <span class="c-prop">border-radius</span>: <span class="c-val">var(--card-radius)</span>;
+}</pre>
+    <div class="callout must">
+      <span class="callout-label">⚠️ MUST</span>
+      <p>변수 이름은 <strong>대소문자를 구분</strong>합니다. <code>--Main-Color</code>와 <code>--main-color</code>는 완전히 다른 변수. 보통 <strong>모두 소문자 + 하이픈</strong>(<code>--main-color</code>)으로 통일합니다.</p>
+    </div>
+
+    <h3 id="ch1-3"><code>:root</code> 전역 변수</h3>
+    <p>
+      어디서든 쓸 수 있는 <strong>전역 변수</strong>는 보통 <code>:root</code>에 정의합니다. <code>:root</code>는 문서의 최상위 요소(<code>html</code>)를 가리키는 선택자입니다.
+    </p>
+<pre class="code-block"><span class="c-tag">:root</span> {
+    <span class="c-cmt">/* 브랜드 색상 */</span>
+    <span class="c-prop">--primary</span>: <span class="c-val">#e6537a</span>;
+    <span class="c-prop">--primary-dark</span>: <span class="c-val">#c23763</span>;
+    <span class="c-prop">--ink</span>: <span class="c-val">#1c1c1e</span>;
+    <span class="c-prop">--ink-soft</span>: <span class="c-val">#55565c</span>;
+
+    <span class="c-cmt">/* 공통 간격 */</span>
+    <span class="c-prop">--space-sm</span>: <span class="c-val">8px</span>;
+    <span class="c-prop">--space-md</span>: <span class="c-val">16px</span>;
+    <span class="c-prop">--space-lg</span>: <span class="c-val">32px</span>;
+}
+
+<span class="c-tag">.btn</span> {
+    <span class="c-prop">background</span>: <span class="c-val">var(--primary)</span>;
+    <span class="c-prop">color</span>: <span class="c-val">#fff</span>;
+    <span class="c-prop">padding</span>: <span class="c-val">var(--space-sm) var(--space-md)</span>;
+}
+<span class="c-tag">.btn:hover</span> {
+    <span class="c-prop">background</span>: <span class="c-val">var(--primary-dark)</span>;
+}</pre>
+
+    <div class="demo">
+      <div class="demo-title">정의된 변수 (스와치)</div>
+      <div class="var-swatch-row">
+        <div class="var-swatch"><div class="chip" style="background:#e6537a;"></div><div class="name">--primary</div><div class="hex">#e6537a</div></div>
+        <div class="var-swatch"><div class="chip" style="background:#c23763;"></div><div class="name">--primary-dark</div><div class="hex">#c23763</div></div>
+        <div class="var-swatch"><div class="chip" style="background:#1c1c1e;"></div><div class="name">--ink</div><div class="hex">#1c1c1e</div></div>
+        <div class="var-swatch"><div class="chip" style="background:#55565c;"></div><div class="name">--ink-soft</div><div class="hex">#55565c</div></div>
+      </div>
+      <p style="margin-top:14px;font-size:13.5px;color:#55565c;">이 네 가지 토큰만 정의해두면 사이트 전체의 색상 톤이 통일됩니다. 바꾸고 싶으면 <code>:root</code>의 값 하나만 바꾸면 전체가 함께 변합니다.</p>
+    </div>
+
+    <h3 id="ch1-4">fallback 값</h3>
+    <p>
+      <code>var()</code>는 <strong>두 번째 인자</strong>로 "변수가 없을 때 대신 쓸 값"을 지정할 수 있습니다. 변수 선언을 실수로 빠뜨려도 디자인이 완전히 깨지지 않게 해주는 안전장치입니다.
+    </p>
+<pre class="code-block"><span class="c-tag">.btn</span> {
+    <span class="c-cmt">/* --accent-color가 없으면 #e6537a 사용 */</span>
+    <span class="c-prop">background</span>: <span class="c-val">var(--accent-color, #e6537a)</span>;
+}</pre>
+
+    <h3 id="ch1-5">실전 — 색상·간격 토큰 세트</h3>
+    <p>
+      실제 프로젝트에서는 변수를 몇 개만 흩뿌리지 말고, 처음부터 <strong>토큰 세트</strong>로 정의해두는 게 깔끔합니다. 색상·간격·반지름·그림자 등을 체계적으로 묶어 관리합니다.
+    </p>
+<pre class="code-block"><span class="c-tag">:root</span> {
+    <span class="c-cmt">/* ─── 색상 ─── */</span>
+    <span class="c-prop">--color-primary</span>: <span class="c-val">#e6537a</span>;
+    <span class="c-prop">--color-primary-hover</span>: <span class="c-val">#c23763</span>;
+    <span class="c-prop">--color-ink</span>: <span class="c-val">#1c1c1e</span>;
+    <span class="c-prop">--color-ink-soft</span>: <span class="c-val">#55565c</span>;
+    <span class="c-prop">--color-bg</span>: <span class="c-val">#fafafa</span>;
+    <span class="c-prop">--color-line</span>: <span class="c-val">#e4e4e7</span>;
+
+    <span class="c-cmt">/* ─── 간격 ─── */</span>
+    <span class="c-prop">--space-xs</span>: <span class="c-val">4px</span>;
+    <span class="c-prop">--space-sm</span>: <span class="c-val">8px</span>;
+    <span class="c-prop">--space-md</span>: <span class="c-val">16px</span>;
+    <span class="c-prop">--space-lg</span>: <span class="c-val">32px</span>;
+    <span class="c-prop">--space-xl</span>: <span class="c-val">64px</span>;
+
+    <span class="c-cmt">/* ─── 반지름 ─── */</span>
+    <span class="c-prop">--radius-sm</span>: <span class="c-val">4px</span>;
+    <span class="c-prop">--radius-md</span>: <span class="c-val">8px</span>;
+    <span class="c-prop">--radius-lg</span>: <span class="c-val">16px</span>;
+}</pre>
+    <div class="callout tip">
+      <span class="callout-label">💡 TIP</span>
+      <p>이렇게 해두면 디자이너랑 소통할 때 "primary 색이요", "space-md 간격으로요"처럼 <strong>단어로 말이 통합니다.</strong> 코드와 디자인 시스템이 같은 언어를 쓰게 되는 셈.</p>
+    </div>
+
+    <!-- 실습 1-1 -->
+    <div class="practice" id="pr1-1">
+      <span class="practice-label">실습 1-1</span>
+      <h4>🛠 하드코딩된 색상을 변수로 바꾸기</h4>
+      <p>아래 CSS는 같은 색상(<code>#e6537a</code>, <code>#c23763</code>)이 여러 곳에 반복됩니다. <code>:root</code>에 변수를 선언하고, 모든 색상 값을 <code>var()</code>로 교체하세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">주어진 CSS</span>
+<pre class="code-block" style="margin:0;"><span class="c-tag">.btn-primary</span> { <span class="c-prop">background</span>: <span class="c-val">#e6537a</span>; <span class="c-prop">color</span>: <span class="c-val">#fff</span>; }
+<span class="c-tag">.btn-primary:hover</span> { <span class="c-prop">background</span>: <span class="c-val">#c23763</span>; }
+<span class="c-tag">.link</span> { <span class="c-prop">color</span>: <span class="c-val">#e6537a</span>; }
+<span class="c-tag">.link:hover</span> { <span class="c-prop">color</span>: <span class="c-val">#c23763</span>; }
+<span class="c-tag">.badge</span> { <span class="c-prop">border</span>: <span class="c-val">1px solid #e6537a</span>; <span class="c-prop">color</span>: <span class="c-val">#e6537a</span>; }</pre>
+      </div>
+      <ul class="req-list">
+        <li>변수 이름: <code>--brand</code>, <code>--brand-dark</code></li>
+        <li>5곳의 색상 값을 모두 <code>var()</code>로 바꿀 것</li>
+      </ul>
+      <details>
+        <summary>풀이 보기</summary>
+        <div class="solution-body">
+<pre class="code-block" style="margin:0;"><span class="c-tag">:root</span> {
+    <span class="c-prop">--brand</span>: <span class="c-val">#e6537a</span>;
+    <span class="c-prop">--brand-dark</span>: <span class="c-val">#c23763</span>;
+}
+<span class="c-tag">.btn-primary</span> { <span class="c-prop">background</span>: <span class="c-val">var(--brand)</span>; <span class="c-prop">color</span>: <span class="c-val">#fff</span>; }
+<span class="c-tag">.btn-primary:hover</span> { <span class="c-prop">background</span>: <span class="c-val">var(--brand-dark)</span>; }
+<span class="c-tag">.link</span> { <span class="c-prop">color</span>: <span class="c-val">var(--brand)</span>; }
+<span class="c-tag">.link:hover</span> { <span class="c-prop">color</span>: <span class="c-val">var(--brand-dark)</span>; }
+<span class="c-tag">.badge</span> { <span class="c-prop">border</span>: <span class="c-val">1px solid var(--brand)</span>; <span class="c-prop">color</span>: <span class="c-val">var(--brand)</span>; }</pre>
+        </div>
+      </details>
+    </div>
+
+    <!-- 실습 1-2 -->
+    <div class="practice" id="pr1-2">
+      <span class="practice-label">실습 1-2</span>
+      <h4>🛠 간격 토큰 만들어 적용하기</h4>
+      <p>아래 CSS는 padding·margin·gap이 제각기 다른 숫자(<code>8px</code>, <code>16px</code>, <code>32px</code>)로 흩어져 있습니다. 간격 토큰 3개를 정의하고 모두 교체하세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">주어진 CSS</span>
+<pre class="code-block" style="margin:0;"><span class="c-tag">.card</span> { <span class="c-prop">padding</span>: <span class="c-val">16px</span>; }
+<span class="c-tag">.card-title</span> { <span class="c-prop">margin-bottom</span>: <span class="c-val">8px</span>; }
+<span class="c-tag">.card-list</span> { <span class="c-prop">display</span>: <span class="c-val">flex</span>; <span class="c-prop">gap</span>: <span class="c-val">16px</span>; }
+<span class="c-tag">.section</span> { <span class="c-prop">padding-top</span>: <span class="c-val">32px</span>; <span class="c-prop">padding-bottom</span>: <span class="c-val">32px</span>; }</pre>
+      </div>
+      <ul class="req-list">
+        <li>변수 이름: <code>--space-sm</code> (8px), <code>--space-md</code> (16px), <code>--space-lg</code> (32px)</li>
+      </ul>
+      <details>
+        <summary>풀이 보기</summary>
+        <div class="solution-body">
+<pre class="code-block" style="margin:0;"><span class="c-tag">:root</span> {
+    <span class="c-prop">--space-sm</span>: <span class="c-val">8px</span>;
+    <span class="c-prop">--space-md</span>: <span class="c-val">16px</span>;
+    <span class="c-prop">--space-lg</span>: <span class="c-val">32px</span>;
+}
+<span class="c-tag">.card</span> { <span class="c-prop">padding</span>: <span class="c-val">var(--space-md)</span>; }
+<span class="c-tag">.card-title</span> { <span class="c-prop">margin-bottom</span>: <span class="c-val">var(--space-sm)</span>; }
+<span class="c-tag">.card-list</span> { <span class="c-prop">display</span>: <span class="c-val">flex</span>; <span class="c-prop">gap</span>: <span class="c-val">var(--space-md)</span>; }
+<span class="c-tag">.section</span> { <span class="c-prop">padding-top</span>: <span class="c-val">var(--space-lg)</span>; <span class="c-prop">padding-bottom</span>: <span class="c-val">var(--space-lg)</span>; }</pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section class="chapter" id="ch2">
+    <span class="chapter-eyebrow">SECTION 2</span>
+    <h2>CSS 효과 — 디자인 퀄리티를 올리는 속성들</h2>
+
+    <p>
+      같은 레이아웃이라도 그림자가 있고 없고, 배경이 단색이냐 그라디언트냐에 따라 사이트의 인상이 완전히 달라집니다.
+      이번 섹션에서는 <strong>이미지 편집 프로그램 없이 CSS만으로</strong> 디자인 퀄리티를 올릴 수 있는 효과 다섯 가지를 다룹니다.
+    </p>
+
+    <h3 id="ch2-1">그림자 — <code>box-shadow</code></h3>
+    <p>
+      요소 뒤에 그림자를 깔아 입체감을 줍니다. 값은 <strong>가로 · 세로 · 흐림(blur) · 번짐(spread) · 색상</strong> 순서.
+    </p>
+<pre class="code-block"><span class="c-tag">.card</span> {
+    <span class="c-prop">box-shadow</span>: <span class="c-val">0 4px 12px rgba(0,0,0,0.1)</span>;
+    <span class="c-cmt">/*  ↑ x  y  blur   색상 */</span>
+}
+
+<span class="c-cmt">/* 그림자 여러 개 겹치기(쉼표로 구분) → 더 자연스러움 */</span>
+<span class="c-tag">.card</span> {
+    <span class="c-prop">box-shadow</span>:
+        <span class="c-val">0 1px 2px rgba(0,0,0,0.06)</span>,
+        <span class="c-val">0 4px 8px rgba(0,0,0,0.08)</span>;
+}
+
+<span class="c-cmt">/* 안쪽 그림자 — inset 키워드 */</span>
+<span class="c-tag">.input</span> {
+    <span class="c-prop">box-shadow</span>: <span class="c-val">inset 0 2px 4px rgba(0,0,0,0.1)</span>;
+}</pre>
+
+    <div class="demo">
+      <div class="demo-title">그림자 깊이별 비교</div>
+      <div class="shadow-row">
+        <div class="shadow-card shadow-sm">sm</div>
+        <div class="shadow-card shadow-md">md</div>
+        <div class="shadow-card shadow-lg">lg</div>
+        <div class="shadow-card shadow-xl">xl</div>
+        <div class="shadow-card shadow-inner">inner</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-label">💡 TIP</span>
+      <p>그림자는 <strong>너무 진하면 촌스러워</strong>집니다. <code>rgba(0,0,0,0.1)</code> 정도의 <strong>흐린 그림자를 여러 겹</strong> 쌓는 게 요즘 스타일. 머터리얼 디자인·테일윈드 CSS의 shadow 값도 전부 이렇게 만들어져 있습니다.</p>
+    </div>
+
+    <h3 id="ch2-2">그라디언트 — <code>linear-gradient</code> / <code>radial-gradient</code></h3>
+    <p>
+      색상이 자연스럽게 섞여 변하는 배경. <code>background</code> 속성의 <strong>값으로</strong> 지정합니다 (별도의 속성이 아님).
+    </p>
+<pre class="code-block"><span class="c-cmt">/* 선형 그라디언트 — 위에서 아래로 */</span>
+<span class="c-tag">.hero</span> {
+    <span class="c-prop">background</span>: <span class="c-val">linear-gradient(#e6537a, #f0b429)</span>;
+}
+
+<span class="c-cmt">/* 각도 지정 (오른쪽아래 45도 = 135deg) */</span>
+<span class="c-tag">.hero</span> {
+    <span class="c-prop">background</span>: <span class="c-val">linear-gradient(135deg, #e6537a 0%, #f0b429 100%)</span>;
+}
+
+<span class="c-cmt">/* 방향 키워드 */</span>
+<span class="c-tag">.banner</span> {
+    <span class="c-prop">background</span>: <span class="c-val">linear-gradient(to right, #0098ff, #e6537a)</span>;
+}
+
+<span class="c-cmt">/* 원형 그라디언트 */</span>
+<span class="c-tag">.spot</span> {
+    <span class="c-prop">background</span>: <span class="c-val">radial-gradient(circle at top left, #16a34a, #0f7a38)</span>;
+}</pre>
+
+    <div class="demo">
+      <div class="demo-title">그라디언트 예시</div>
+      <div class="grad-row">
+        <div class="grad-card grad-1">135deg · 2색</div>
+        <div class="grad-card grad-2">to bottom · 보색</div>
+        <div class="grad-card grad-3">radial · 녹색</div>
+        <div class="grad-card grad-4">색상 하드스톱</div>
+      </div>
+      <p style="margin-top:14px;font-size:13.5px;color:#55565c;"><strong>마지막 예시</strong>처럼 색상 위치를 <code>0% / 60% / 60% / 100%</code>으로 "딱 끊어" 지정하면 그라디언트가 아니라 <strong>경계가 선명한 두 색 분할</strong>이 됩니다. 섹션 구분용으로 활용 가능.</p>
+    </div>
+
+    <h3 id="ch2-3">필터 — <code>filter</code></h3>
+    <p>
+      요소 자체(배경·내용 전부)에 <strong>이미지 편집 효과</strong>를 거는 속성. 이미지, 영상은 물론 일반 div에도 적용됩니다.
+    </p>
+<pre class="code-block"><span class="c-tag">img</span> { <span class="c-prop">filter</span>: <span class="c-val">grayscale(1)</span>; }           <span class="c-cmt">/* 흑백 */</span>
+<span class="c-tag">img</span> { <span class="c-prop">filter</span>: <span class="c-val">blur(4px)</span>; }               <span class="c-cmt">/* 흐리게 */</span>
+<span class="c-tag">img</span> { <span class="c-prop">filter</span>: <span class="c-val">brightness(1.3)</span>; }         <span class="c-cmt">/* 밝게 */</span>
+<span class="c-tag">img</span> { <span class="c-prop">filter</span>: <span class="c-val">sepia(0.8)</span>; }              <span class="c-cmt">/* 세피아 톤 */</span>
+<span class="c-tag">img</span> { <span class="c-prop">filter</span>: <span class="c-val">hue-rotate(90deg)</span>; }       <span class="c-cmt">/* 색조 회전 */</span>
+<span class="c-tag">img</span> { <span class="c-prop">filter</span>: <span class="c-val">drop-shadow(0 6px 10px rgba(0,0,0,0.35))</span>; }
+
+<span class="c-cmt">/* 여러 개 공백으로 이어 쓰기 */</span>
+<span class="c-tag">img</span> {
+    <span class="c-prop">filter</span>: <span class="c-val">grayscale(1) brightness(1.1) blur(1px)</span>;
+}
+
+<span class="c-cmt">/* hover 시 원래 상태로 */</span>
+<span class="c-tag">.product img</span>        { <span class="c-prop">filter</span>: <span class="c-val">grayscale(1)</span>; <span class="c-prop">transition</span>: <span class="c-val">0.3s</span>; }
+<span class="c-tag">.product:hover img</span>  { <span class="c-prop">filter</span>: <span class="c-val">grayscale(0)</span>; }</pre>
+
+    <div class="demo">
+      <div class="demo-title">필터 비교</div>
+      <div class="filter-row">
+        <div class="filter-cell"><div class="filter-img"></div><div class="name">원본</div></div>
+        <div class="filter-cell"><div class="filter-img f-blur"></div><div class="name">blur(3px)</div></div>
+        <div class="filter-cell"><div class="filter-img f-bright"></div><div class="name">brightness(1.4)</div></div>
+        <div class="filter-cell"><div class="filter-img f-gray"></div><div class="name">grayscale(1)</div></div>
+        <div class="filter-cell"><div class="filter-img f-sepia"></div><div class="name">sepia(0.8)</div></div>
+        <div class="filter-cell"><div class="filter-img f-hue"></div><div class="name">hue-rotate(90)</div></div>
+        <div class="filter-cell"><div class="filter-img f-drop"></div><div class="name">drop-shadow</div></div>
+      </div>
+    </div>
+
+    <div class="callout must">
+      <span class="callout-label">⚠️ box-shadow vs drop-shadow</span>
+      <p><code>box-shadow</code>는 요소의 <strong>사각 박스 모양</strong>으로 그림자가 생깁니다. 투명 배경 PNG나 모양이 잘린 요소에는 그림자가 어색하게 튀어나옵니다. 그럴 땐 <code>filter: drop-shadow(...)</code>를 쓰면 <strong>실제 보이는 형태를 따라</strong> 그림자가 생깁니다.</p>
+    </div>
+
+    <h3 id="ch2-4">backdrop-filter — 유리 효과</h3>
+    <p>
+      요소 자체가 아니라 <strong>요소 "뒤"에 깔린 배경</strong>에 필터를 거는 속성. 반투명한 위에 <code>backdrop-filter: blur()</code>를 주면 요즘 자주 보이는 "유리 재질" 느낌이 만들어집니다. iOS 알림 패널, macOS 창의 사이드바 같은 디자인.
+    </p>
+<pre class="code-block"><span class="c-tag">.glass</span> {
+    <span class="c-prop">background</span>: <span class="c-val">rgba(255,255,255,0.18)</span>;  <span class="c-cmt">/* 반투명이어야 뒷배경이 비침 */</span>
+    <span class="c-prop">backdrop-filter</span>: <span class="c-val">blur(10px)</span>;
+    <span class="c-prop">-webkit-backdrop-filter</span>: <span class="c-val">blur(10px)</span>;  <span class="c-cmt">/* 사파리 호환 */</span>
+    <span class="c-prop">border</span>: <span class="c-val">1px solid rgba(255,255,255,0.4)</span>;
+}</pre>
+
+    <div class="demo">
+      <div class="demo-title">backdrop-filter — 유리 재질</div>
+      <div class="backdrop-demo">
+        <div class="backdrop-glass">GLASS MORPHISM</div>
+      </div>
+      <p style="margin-top:14px;font-size:13.5px;color:#55565c;">배경이 <strong>컬러풀한 그라디언트나 사진</strong>일 때 유리 효과가 가장 잘 보입니다. 단색 배경 위에서는 효과가 거의 느껴지지 않음.</p>
+    </div>
+
+    <h3 id="ch2-5">clip-path — 모양 자르기</h3>
+    <p>
+      요소를 <strong>원·삼각형·다각형 모양으로 잘라내는</strong> 속성. 포토샵에서 모양 툴로 자른 것과 비슷한 결과를 CSS만으로 만들 수 있습니다.
+    </p>
+<pre class="code-block"><span class="c-cmt">/* 원 */</span>
+<span class="c-tag">.avatar</span> { <span class="c-prop">clip-path</span>: <span class="c-val">circle(50%)</span>; }
+
+<span class="c-cmt">/* 삼각형 — polygon(x y, x y, x y) */</span>
+<span class="c-tag">.tri</span> { <span class="c-prop">clip-path</span>: <span class="c-val">polygon(50% 0, 0 100%, 100% 100%)</span>; }
+
+<span class="c-cmt">/* 비스듬히 잘린 섹션 구분선 */</span>
+<span class="c-tag">.section-slant</span> {
+    <span class="c-prop">clip-path</span>: <span class="c-val">polygon(0 0, 100% 0, 100% 80%, 0 100%)</span>;
+}</pre>
+
+    <div class="demo">
+      <div class="demo-title">clip-path 예시</div>
+      <div class="clip-row">
+        <div class="clip-cell"><div class="clip-shape"></div><div class="name">원본</div></div>
+        <div class="clip-cell"><div class="clip-shape clip-circle"></div><div class="name">circle(45%)</div></div>
+        <div class="clip-cell"><div class="clip-shape clip-tri"></div><div class="name">삼각형</div></div>
+        <div class="clip-cell"><div class="clip-shape clip-arrow"></div><div class="name">화살표</div></div>
+        <div class="clip-cell"><div class="clip-shape clip-slant"></div><div class="name">비스듬히</div></div>
+      </div>
+      <p style="margin-top:14px;font-size:13.5px;color:#55565c;">다각형 좌표가 복잡해 보이지만 <strong>clippy</strong> 같은 비주얼 툴로 모양을 그리면 자동으로 CSS 값을 만들어 줍니다 (bennettfeely.com/clippy).</p>
+    </div>
+
+    <!-- 실습 2-1 -->
+    <div class="practice" id="pr2-1">
+      <span class="practice-label">실습 2-1</span>
+      <h4>🛠 고급 카드 디자인</h4>
+      <p>아래 밋밋한 상품 카드에 그림자·그라디언트·hover 효과를 더해 세련된 카드로 바꾸세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">주어진 HTML/CSS</span>
+<pre class="code-block" style="margin:0;"><span class="c-tag">&lt;div class="product-card"&gt;</span>
+    <span class="c-tag">&lt;div class="thumb"&gt;&lt;/div&gt;</span>
+    <span class="c-tag">&lt;h3&gt;</span>FITCORE 티셔츠<span class="c-tag">&lt;/h3&gt;</span>
+    <span class="c-tag">&lt;p&gt;</span>39,000원<span class="c-tag">&lt;/p&gt;</span>
+<span class="c-tag">&lt;/div&gt;</span>
+
+<span class="c-tag">.product-card</span> { <span class="c-prop">width</span>: <span class="c-val">240px</span>; <span class="c-prop">padding</span>: <span class="c-val">16px</span>; <span class="c-prop">background</span>: <span class="c-val">#fff</span>; }
+<span class="c-tag">.product-card .thumb</span> { <span class="c-prop">height</span>: <span class="c-val">180px</span>; <span class="c-prop">background</span>: <span class="c-val">#eee</span>; }</pre>
+      </div>
+      <ul class="req-list">
+        <li>카드 전체에 <code>box-shadow</code>로 부드러운 그림자</li>
+        <li>카드 모서리 <code>border-radius: 12px</code></li>
+        <li>thumb 영역을 그라디언트로 채우기 (원하는 색상)</li>
+        <li>hover 시 그림자가 더 진해지고 살짝 떠오르게 (<code>transform: translateY(-4px)</code>)</li>
+      </ul>
+      <details>
+        <summary>풀이 보기</summary>
+        <div class="solution-body">
+<pre class="code-block" style="margin:0;"><span class="c-tag">.product-card</span> {
+    <span class="c-prop">width</span>: <span class="c-val">240px</span>;
+    <span class="c-prop">padding</span>: <span class="c-val">16px</span>;
+    <span class="c-prop">background</span>: <span class="c-val">#fff</span>;
+    <span class="c-prop">border-radius</span>: <span class="c-val">12px</span>;
+    <span class="c-prop">box-shadow</span>: <span class="c-val">0 2px 6px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.08)</span>;
+    <span class="c-prop">transition</span>: <span class="c-val">0.25s</span>;
+}
+<span class="c-tag">.product-card .thumb</span> {
+    <span class="c-prop">height</span>: <span class="c-val">180px</span>;
+    <span class="c-prop">background</span>: <span class="c-val">linear-gradient(135deg, #e6537a, #f0b429)</span>;
+    <span class="c-prop">border-radius</span>: <span class="c-val">8px</span>;
+}
+<span class="c-tag">.product-card:hover</span> {
+    <span class="c-prop">transform</span>: <span class="c-val">translateY(-4px)</span>;
+    <span class="c-prop">box-shadow</span>: <span class="c-val">0 10px 20px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.08)</span>;
+}</pre>
+        </div>
+      </details>
+    </div>
+
+    <!-- 실습 2-2 -->
+    <div class="practice" id="pr2-2">
+      <span class="practice-label">실습 2-2</span>
+      <h4>🛠 유리 효과 히어로 배너</h4>
+      <p>컬러풀한 그라디언트 배경 위에 반투명 유리 패널을 얹어 모던한 히어로 배너를 만드세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">주어진 HTML</span>
+<pre class="code-block" style="margin:0;"><span class="c-tag">&lt;section class="hero"&gt;</span>
+    <span class="c-tag">&lt;div class="glass-box"&gt;</span>
+        <span class="c-tag">&lt;h2&gt;</span>Winter Collection<span class="c-tag">&lt;/h2&gt;</span>
+        <span class="c-tag">&lt;p&gt;</span>따뜻한 소재, 모던한 실루엣<span class="c-tag">&lt;/p&gt;</span>
+    <span class="c-tag">&lt;/div&gt;</span>
+<span class="c-tag">&lt;/section&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li><code>.hero</code> 높이 400px, 배경을 3색 선형 그라디언트로</li>
+        <li><code>.glass-box</code>는 가운데(flex 사용), 가로 60%, 반투명 흰색</li>
+        <li><code>backdrop-filter: blur()</code>로 유리 효과</li>
+        <li>텍스트는 흰색, 가운데 정렬</li>
+      </ul>
+      <details>
+        <summary>풀이 보기</summary>
+        <div class="solution-body">
+<pre class="code-block" style="margin:0;"><span class="c-tag">.hero</span> {
+    <span class="c-prop">height</span>: <span class="c-val">400px</span>;
+    <span class="c-prop">background</span>: <span class="c-val">linear-gradient(135deg, #e6537a 0%, #f0b429 50%, #0098ff 100%)</span>;
+    <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+    <span class="c-prop">align-items</span>: <span class="c-val">center</span>;
+    <span class="c-prop">justify-content</span>: <span class="c-val">center</span>;
+}
+<span class="c-tag">.glass-box</span> {
+    <span class="c-prop">width</span>: <span class="c-val">60%</span>;
+    <span class="c-prop">padding</span>: <span class="c-val">40px</span>;
+    <span class="c-prop">background</span>: <span class="c-val">rgba(255,255,255,0.2)</span>;
+    <span class="c-prop">backdrop-filter</span>: <span class="c-val">blur(12px)</span>;
+    <span class="c-prop">-webkit-backdrop-filter</span>: <span class="c-val">blur(12px)</span>;
+    <span class="c-prop">border</span>: <span class="c-val">1px solid rgba(255,255,255,0.4)</span>;
+    <span class="c-prop">border-radius</span>: <span class="c-val">16px</span>;
+    <span class="c-prop">color</span>: <span class="c-val">#fff</span>;
+    <span class="c-prop">text-align</span>: <span class="c-val">center</span>;
+}</pre>
+        </div>
+      </details>
+    </div>
+
+    <!-- 실습 2-3 -->
+    <div class="practice" id="pr2-3">
+      <span class="practice-label">실습 2-3</span>
+      <h4>🛠 clip-path로 섹션 구분</h4>
+      <p>섹션 아래쪽이 비스듬히 잘린 모양으로 만들어, 다음 섹션으로 자연스럽게 흐르는 느낌을 만드세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">주어진 HTML</span>
+<pre class="code-block" style="margin:0;"><span class="c-tag">&lt;section class="brand-hero"&gt;</span>
+    <span class="c-tag">&lt;h2&gt;</span>MOODMOOD<span class="c-tag">&lt;/h2&gt;</span>
+    <span class="c-tag">&lt;p&gt;</span>매일의 무드를 담은 홈웨어<span class="c-tag">&lt;/p&gt;</span>
+<span class="c-tag">&lt;/section&gt;</span>
+<span class="c-tag">&lt;section class="next"&gt;</span>다음 섹션<span class="c-tag">&lt;/section&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li><code>.brand-hero</code>: 그라디언트 배경, 높이 320px, 흰 텍스트 가운데</li>
+        <li>아래 모서리를 <code>polygon(0 0, 100% 0, 100% 85%, 0 100%)</code>으로 비스듬히 자르기</li>
+      </ul>
+      <details>
+        <summary>풀이 보기</summary>
+        <div class="solution-body">
+<pre class="code-block" style="margin:0;"><span class="c-tag">.brand-hero</span> {
+    <span class="c-prop">height</span>: <span class="c-val">320px</span>;
+    <span class="c-prop">background</span>: <span class="c-val">linear-gradient(135deg, #e6537a, #c23763)</span>;
+    <span class="c-prop">color</span>: <span class="c-val">#fff</span>;
+    <span class="c-prop">display</span>: <span class="c-val">flex</span>;
+    <span class="c-prop">flex-direction</span>: <span class="c-val">column</span>;
+    <span class="c-prop">justify-content</span>: <span class="c-val">center</span>;
+    <span class="c-prop">align-items</span>: <span class="c-val">center</span>;
+    <span class="c-prop">clip-path</span>: <span class="c-val">polygon(0 0, 100% 0, 100% 85%, 0 100%)</span>;
+}</pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section class="chapter" id="ch3">
+    <span class="chapter-eyebrow">SECTION 3</span>
+    <h2>CSS 초기화 — CDN으로 가져다 쓰기</h2>
+
+    <h3 id="ch3-1">왜 초기화가 필요한가</h3>
+    <p>
+      브라우저는 HTML 요소마다 <strong>저마다의 기본 스타일</strong>을 가지고 있습니다. <code>h1</code>은 크게, <code>ul</code>은 들여쓰기와 점이 붙은 채로, <code>button</code>은 회색 네모 모양으로….
+      문제는 이 기본 스타일이 <strong>크롬·사파리·파이어폭스마다 조금씩 다르다</strong>는 점. 내 디자인대로 만들기 전에 이 기본값부터 통일해 둬야 CSS가 예측 가능하게 작동합니다.
+    </p>
+    <div class="demo">
+      <div class="demo-title">기본 스타일 vs 초기화 후</div>
+      <div class="reset-demo">
+        <div class="reset-col">
+          <div class="lbl">BEFORE — 브라우저 기본</div>
+          <h5>이것은 h1입니다</h5>
+          <ul class="demolist"><li>첫 번째 항목</li><li>두 번째 항목</li></ul>
+          <p style="margin:12px 0 0;font-size:13px;color:#8a8a8e;">h1 위아래 자동 margin, ul 자동 들여쓰기 + 점</p>
+        </div>
+        <div class="reset-col after">
+          <div class="lbl">AFTER — 초기화 적용</div>
+          <h5>이것은 h1입니다</h5>
+          <ul class="demolist"><li>첫 번째 항목</li><li>두 번째 항목</li></ul>
+          <p style="margin:12px 0 0;font-size:13px;color:#8a8a8e;">margin 0, padding 0, list-style none</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 id="ch3-2">reset.css vs normalize.css</h3>
+    <p>
+      초기화 방식은 크게 두 갈래로 나뉩니다. 전략이 달라서 용도도 다릅니다.
+    </p>
+    <table>
+      <thead>
+        <tr><th style="width:20%;">종류</th><th>전략</th><th>언제 좋은가</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>reset.css</strong><br><span style="color:#8a8a8e;font-size:12px;">(Eric Meyer)</span></td>
+          <td>모든 요소의 margin·padding·font-size를 <strong>0으로 초기화</strong>해서 백지 상태로 만듦.</td>
+          <td>디자인을 <strong>처음부터 전부 직접</strong> 잡을 때. 쇼핑몰·랜딩 페이지 같은 디자인 주도 사이트.</td>
+        </tr>
+        <tr>
+          <td><strong>normalize.css</strong></td>
+          <td>기본 스타일은 살려두고, <strong>브라우저별 차이만 통일</strong>함. h1은 여전히 크고 ul은 여전히 점 있음.</td>
+          <td>블로그·문서 사이트처럼 <strong>기본 가독성을 살리고 싶을 때</strong>. 또는 소규모 프로젝트.</td>
+        </tr>
+        <tr>
+          <td><strong>modern-normalize</strong></td>
+          <td>normalize의 2020년대 버전. IE 지원 코드 뺀 가벼운 버전.</td>
+          <td>최신 브라우저 전용 프로젝트. 요즘 가장 많이 쓰는 선택.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 id="ch3-3">CDN으로 쓰는 방법</h3>
+    <p>
+      파일을 직접 다운받지 않고 <strong>CDN 링크만</strong> <code>&lt;head&gt;</code>에 넣으면 끝. 내 <code>style.css</code>보다 <strong>위에</strong> 넣어야 초기화가 먼저 적용된 뒤 내 스타일이 덮어쓸 수 있습니다.
+    </p>
+<pre class="code-block"><span class="c-tag">&lt;!DOCTYPE html&gt;</span>
+<span class="c-tag">&lt;html lang="ko"&gt;</span>
+<span class="c-tag">&lt;head&gt;</span>
+    <span class="c-tag">&lt;meta charset="UTF-8"&gt;</span>
+    <span class="c-tag">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</span>
+    <span class="c-tag">&lt;title&gt;</span>FITCORE<span class="c-tag">&lt;/title&gt;</span>
+
+    <span class="c-cmt">&lt;!-- ① 초기화 CSS를 가장 먼저 --&gt;</span>
+    <span class="c-tag">&lt;link</span> <span class="c-attr">rel</span>=<span class="c-val">"stylesheet"</span>
+          <span class="c-attr">href</span>=<span class="c-val">"https://cdn.jsdelivr.net/npm/modern-normalize@2.0.0/modern-normalize.min.css"</span><span class="c-tag">&gt;</span>
+
+    <span class="c-cmt">&lt;!-- ② 내 커스텀 스타일은 그 다음 --&gt;</span>
+    <span class="c-tag">&lt;link</span> <span class="c-attr">rel</span>=<span class="c-val">"stylesheet"</span> <span class="c-attr">href</span>=<span class="c-val">"style.css"</span><span class="c-tag">&gt;</span>
+<span class="c-tag">&lt;/head&gt;</span></pre>
+
+    <div class="callout must">
+      <span class="callout-label">⚠️ 순서가 생명</span>
+      <p>초기화 CSS가 <strong>내 CSS 아래</strong>에 들어가면, 내가 애써 디자인한 값을 초기화가 다시 덮어버려서 아무것도 안 보이게 됩니다. <strong>반드시 초기화 → 내 스타일 순서.</strong></p>
+    </div>
+
+    <h4>자주 쓰는 CDN 주소</h4>
+<pre class="code-block"><span class="c-cmt">/* reset.css (Eric Meyer) */</span>
+https://cdn.jsdelivr.net/npm/reset-css@5.0.2/reset.min.css
+
+<span class="c-cmt">/* normalize.css */</span>
+https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.min.css
+
+<span class="c-cmt">/* modern-normalize (추천) */</span>
+https://cdn.jsdelivr.net/npm/modern-normalize@2.0.0/modern-normalize.min.css</pre>
+    <div class="callout tip">
+      <span class="callout-label">💡 TIP — @import로 넣어도 됨</span>
+      <p><code>&lt;link&gt;</code> 대신 내 <code>style.css</code> <strong>맨 위</strong>에 <code>@import url("...");</code> 로 넣어도 됩니다. 다만 <code>@import</code>는 로딩이 조금 느려서 보통 <code>&lt;link&gt;</code>를 선호합니다.</p>
+    </div>
+
+    <h3 id="ch3-4">실무 패턴 — 조합해서 쓰기</h3>
+    <p>
+      실무에서는 <strong>normalize로 브라우저 차이만 통일한 뒤, 커스텀 reset 몇 줄을 추가</strong>하는 조합이 가장 흔합니다. 모든 걸 0으로 밀어버리면 textarea·button 같은 폼 요소까지 깨져서 오히려 불편하기 때문입니다.
+    </p>
+<pre class="code-block"><span class="c-cmt">/* style.css 맨 위 — modern-normalize 뒤에 붙이는 추가 reset */</span>
+
+<span class="c-cmt">/* 기본 margin 제거 */</span>
+<span class="c-tag">body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd</span> {
+    <span class="c-prop">margin</span>: <span class="c-val">0</span>;
+}
+
+<span class="c-cmt">/* 리스트 기본 스타일 제거 */</span>
+<span class="c-tag">ul, ol</span> {
+    <span class="c-prop">list-style</span>: <span class="c-val">none</span>;
+    <span class="c-prop">padding</span>: <span class="c-val">0</span>;
+    <span class="c-prop">margin</span>: <span class="c-val">0</span>;
+}
+
+<span class="c-cmt">/* a 태그 기본 색상·밑줄 제거 */</span>
+<span class="c-tag">a</span> {
+    <span class="c-prop">color</span>: <span class="c-val">inherit</span>;
+    <span class="c-prop">text-decoration</span>: <span class="c-val">none</span>;
+}
+
+<span class="c-cmt">/* 이미지 반응형 기본값 */</span>
+<span class="c-tag">img, picture, svg, video</span> {
+    <span class="c-prop">display</span>: <span class="c-val">block</span>;
+    <span class="c-prop">max-width</span>: <span class="c-val">100%</span>;
+}
+
+<span class="c-cmt">/* 모든 요소 box-sizing 통일 */</span>
+<span class="c-tag">*, *::before, *::after</span> {
+    <span class="c-prop">box-sizing</span>: <span class="c-val">border-box</span>;
+}</pre>
+    <div class="callout tip">
+      <span class="callout-label">💡 외우기 좋은 한 줄</span>
+      <p><strong>"normalize는 통일, reset은 지우기."</strong> 둘 중 하나만 써도 되고, 섞어 써도 됩니다. 중요한 건 <strong>프로젝트마다 같은 초기화를 적용</strong>해서 결과가 예측 가능해지는 것.</p>
+    </div>
+
+    <!-- 실습 3-1 -->
+    <div class="practice" id="pr3-1">
+      <span class="practice-label">실습 3-1</span>
+      <h4>🛠 reset 적용 전/후 비교</h4>
+      <p>아래 HTML에 다음 두 경우를 각각 만들어 결과 차이를 눈으로 확인하세요.</p>
+      <div class="html-given">
+        <span class="html-given-label">주어진 HTML</span>
+<pre class="code-block" style="margin:0;"><span class="c-tag">&lt;h1&gt;</span>FITCORE<span class="c-tag">&lt;/h1&gt;</span>
+<span class="c-tag">&lt;ul&gt;</span>
+    <span class="c-tag">&lt;li&gt;</span>상의<span class="c-tag">&lt;/li&gt;</span>
+    <span class="c-tag">&lt;li&gt;</span>하의<span class="c-tag">&lt;/li&gt;</span>
+    <span class="c-tag">&lt;li&gt;</span>아우터<span class="c-tag">&lt;/li&gt;</span>
+<span class="c-tag">&lt;/ul&gt;</span>
+<span class="c-tag">&lt;button&gt;</span>장바구니<span class="c-tag">&lt;/button&gt;</span></pre>
+      </div>
+      <ul class="req-list">
+        <li>① CSS를 아예 넣지 않은 상태로 열어본다 → h1 큰 글씨, ul 들여쓰기 + 점, 회색 button</li>
+        <li>② <code>&lt;head&gt;</code>에 <code>modern-normalize</code> CDN을 넣은 뒤 다시 본다 → 브라우저별로 통일되지만 여전히 h1·ul 스타일 유지</li>
+        <li>③ 그 아래에 커스텀 reset(위 "실무 패턴" 코드) 추가 → h1·ul이 평범한 글씨처럼 됨</li>
+      </ul>
+      <details>
+        <summary>풀이 보기</summary>
+        <div class="solution-body">
+<pre class="code-block" style="margin:0;"><span class="c-tag">&lt;head&gt;</span>
+    <span class="c-tag">&lt;meta charset="UTF-8"&gt;</span>
+    <span class="c-tag">&lt;link</span> <span class="c-attr">rel</span>=<span class="c-val">"stylesheet"</span>
+          <span class="c-attr">href</span>=<span class="c-val">"https://cdn.jsdelivr.net/npm/modern-normalize@2.0.0/modern-normalize.min.css"</span><span class="c-tag">&gt;</span>
+    <span class="c-tag">&lt;style&gt;</span>
+        <span class="c-tag">body, h1, ul</span> { <span class="c-prop">margin</span>: <span class="c-val">0</span>; <span class="c-prop">padding</span>: <span class="c-val">0</span>; }
+        <span class="c-tag">ul</span> { <span class="c-prop">list-style</span>: <span class="c-val">none</span>; }
+        <span class="c-tag">button</span> { <span class="c-prop">all</span>: <span class="c-val">unset</span>; <span class="c-prop">cursor</span>: <span class="c-val">pointer</span>; }
+    <span class="c-tag">&lt;/style&gt;</span>
+<span class="c-tag">&lt;/head&gt;</span></pre>
+          <p style="margin:12px 0 0;font-size:13.5px;color:#55565c;">세 단계를 눈으로 비교하면 "초기화가 왜 필요한지"가 체감됩니다. 이후 모든 프로젝트의 첫 줄에는 이 패턴을 넣는 습관을 들이세요.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    © CSS Lecture 07 — 변수·효과·초기화
+  </footer>
+</main>
+
+</body>
+</html>

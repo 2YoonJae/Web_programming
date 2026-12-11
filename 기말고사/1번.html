@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reset-css@5.0.2/reset.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body{
+            margin: 20px 0;
+        }
+        .wrap{
+            width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+        }
+        .headline{
+            margin-bottom: 36px;
+            text-align: center;
+        }
+        .headline h1{
+            margin: 0;
+            font-size: 38px;
+            font-weight: 900; color: black;
+        }
+        .headline p{
+            margin: 6px 0 0;
+            font-size: 14px;
+            color: #888;
+        }
+        .card{
+            display: flex;
+            gap: 20px;
+        }
+        .red{
+            height: 180px;
+            background-color: #7d2538;
+        }
+        .yellow{
+            height: 180px;
+            background-color: #c7962b;
+        }
+        .green{
+            height: 180px;
+            background-color: #3a6b4a;
+        }
+        .card1, .card2, .card3{
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            flex: 1;
+        }
+        .content{
+            padding: 20px 18px 24px;
+            text-align: center;
+        }
+        .content h1{
+            font-size: 30px; font-weight: 800;
+            color: black; margin-bottom: 8px;
+        }
+        .content h2{
+            font-size: 17px; margin-bottom: 8px;
+            margin-bottom: 8px;
+            font-size: bold;
+        }
+        .content p{
+            font-size: 13px; color: #666;
+            line-height: 1.6; margin-bottom: 18px;
+        }
+        .content a{
+            display: inline-block;
+            border: 1.5px solid black;
+            background-color: white;
+            padding: 9px 22px;
+            font-size: 13px;
+            font-weight: bold;
+            color: black;
+            text-decoration: none;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="headline">
+            <h1>AUTUMN EVENT</h1>
+            <p>Fall into Style</p>
+        </div>
+        <div class="card">
+            <div class="card1">
+                <div class="red"></div>
+                <div class="content">
+                    <h1>01</h1>
+                    <h2>신규 가입 혜택</h2>
+                    <p>회원가입 시 10,000원<br>할인 쿠폰 즉시 발급</p>
+                    <a href="">자세히 보기</a>
+                </div>
+            </div>
+            <div class="card2">
+                <div class="yellow"></div>
+                <div class="content">
+                    <h1>02</h1>
+                    <h2>신규 가입 혜택</h2>
+                    <p>회원가입 시 10,000원<br>할인 쿠폰 즉시 발급</p>
+                    <a href="">자세히 보기</a>
+                </div>
+            </div>
+            <div class="card3">
+                <div class="green"></div>
+                <div class="content">
+                    <h1>03</h1>
+                    <h2>신규 가입 혜택</h2>
+                    <p>회원가입 시 10,000원<br>할인 쿠폰 즉시 발급</p>
+                    <a href="">자세히 보기</a> 
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
