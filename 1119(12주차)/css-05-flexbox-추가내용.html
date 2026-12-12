@@ -17,18 +17,7 @@
   html, body{max-width:100%; overflow-x:hidden;}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh;}
   code, kbd, .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;}
-  nav.toc{width:280px;flex-shrink:0;background:var(--panel);color:#cccccc;position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 0 40px;}
-  nav.toc .toc-header{padding:0 24px 20px;border-bottom:1px solid #3c3c3c;margin-bottom:8px;}
-  nav.toc .toc-header .dots{display:flex;gap:6px;margin-bottom:14px;}
-  nav.toc .toc-header .dots span{width:10px;height:10px;border-radius:50%;background:#5a5a5a;}
-  nav.toc .toc-header h1{font-size:15px;font-weight:600;margin:0 0 4px;color:#fff;line-height:1.4;}
-  nav.toc .toc-header p{font-size:12px;color:#9d9d9d;margin:0;}
-  nav.toc ul{list-style:none;margin:0;padding:8px 0;}
-  nav.toc li a{display:block;padding:8px 24px;color:#cccccc;text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:background .15s, color .15s;}
-  nav.toc li a:hover{background:#2a2d2e;color:#fff;}
-  nav.toc li a.section-link{font-weight:600;color:#fff;padding-top:15px;font-size:13.5px;}
-  nav.toc li a.practice-link{color:#7fe0a3;padding-left:36px;font-size:12px;}
-  nav.toc li a:not(.section-link):not(.practice-link){padding-left:36px;color:#a8a8a8;font-size:12.5px;}
+
   main{flex:1;min-width:0;padding:50px 60px 90px;max-width:960px;}
   @media (max-width:860px){ nav.toc{width:220px;} main{padding:30px 24px 60px;} }
   .doc-title{font-size:30px;font-weight:700;margin:0 0 10px;letter-spacing:-0.01em;}
@@ -109,34 +98,6 @@
 </style>
 </head>
 <body>
-
-<nav class="toc">
-  <div class="toc-header">
-    <div class="dots"><span></span><span></span><span></span></div>
-    <h1>Flexbox 추가 내용</h1>
-    <p>지난 교안에서 빠진 속성들</p>
-  </div>
-  <ul>
-    <li><a class="section-link" href="#ch1">1. 방향 뒤집기 (reverse)</a></li>
-    <li><a href="#ch1-1">row-reverse / column-reverse</a></li>
-    <li><a href="#ch1-2">wrap-reverse</a></li>
-    <li><a class="practice-link" href="#pr1">🛠 실습 1 — 메뉴 순서 뒤집기</a></li>
-
-    <li><a class="section-link" href="#ch2">2. flex-flow — 단축 속성</a></li>
-    <li><a class="practice-link" href="#pr2">🛠 실습 2 — 한 줄로 쓰기</a></li>
-
-    <li><a class="section-link" href="#ch3">3. order — 아이템 순서 바꾸기</a></li>
-    <li><a class="practice-link" href="#pr3">🛠 실습 3 — 특별 공지 맨 앞으로</a></li>
-
-    <li><a class="section-link" href="#ch4">4. align-self — 한 아이템만 예외로</a></li>
-    <li><a class="practice-link" href="#pr4">🛠 실습 4 — 프로필 가운데 맞추기</a></li>
-
-    <li><a class="section-link" href="#ch5">5. align-content — 여러 줄 정렬</a></li>
-    <li><a class="practice-link" href="#pr5">🛠 실습 5 — 태그 상자 꽉 채우기</a></li>
-
-    <li><a class="section-link" href="#ch6">6. Flexbox Froggy로 복습하기</a></li>
-  </ul>
-</nav>
 
 <main>
   <div class="supp-chip">추가 자료 · 지난 교안 보완</div>

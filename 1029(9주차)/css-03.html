@@ -39,21 +39,6 @@
   }
   code, kbd, .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;}
 
-  nav.toc{
-    width:280px;flex-shrink:0;background:var(--panel);color:#cccccc;
-    position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 0 40px;
-  }
-  nav.toc .toc-header{padding:0 24px 20px;border-bottom:1px solid #3c3c3c;margin-bottom:8px;}
-  nav.toc .toc-header .dots{display:flex;gap:6px;margin-bottom:14px;}
-  nav.toc .toc-header .dots span{width:10px;height:10px;border-radius:50%;background:#5a5a5a;}
-  nav.toc .toc-header h1{font-size:15px;font-weight:600;margin:0 0 4px;color:#fff;line-height:1.4;}
-  nav.toc .toc-header p{font-size:12px;color:#9d9d9d;margin:0;}
-  nav.toc ul{list-style:none;margin:0;padding:8px 0;}
-  nav.toc li a{display:block;padding:8px 24px;color:#cccccc;text-decoration:none;font-size:13px;border-left:3px solid transparent;transition:background .15s, color .15s;}
-  nav.toc li a:hover{background:#2a2d2e;color:#fff;}
-  nav.toc li a.section-link{font-weight:600;color:#fff;padding-top:15px;font-size:13.5px;}
-  nav.toc li a.practice-link{color:#7fe0a3;padding-left:36px;font-size:12px;}
-  nav.toc li a:not(.section-link):not(.practice-link){padding-left:36px;color:#a8a8a8;font-size:12.5px;}
 
   main{flex:1;min-width:0;width:100%;max-width:920px;padding:56px 64px 120px;}
   .doc-title{font-size:32px;font-weight:700;letter-spacing:-0.02em;margin:0 0 10px;}
@@ -181,7 +166,6 @@
   footer.doc-footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:#9a9a9e;}
 
   @media (max-width: 860px){
-    nav.toc{display:none;}
     main{padding:40px 24px 100px;}
   }
   @media (max-width: 640px){
@@ -198,47 +182,38 @@
     .demo{padding:16px 16px;}
     .hero-demo{height:180px;}
   }
+
+  /* ===== DARK MODE ===== */
+  :root{
+    --bg:#131316;--panel:#1b1b1f;--accent:#ff7a9c;--accent-dim:#ff7a9c33;
+    --ink:#ececf0;--ink-soft:#a1a1aa;--line:#34343b;--code-bg:#0c0c0e;--code-ink:#d4d4d4;
+    --warn-bg:#2d2512;--warn-line:#f0b429;--tip-bg:#33202a;--tip-line:#e6537a;
+    --tag-bg:#33202a;--tag-line:#e6537a;--practice-bg:#14281c;--practice-line:#16a34a;--practice-chip:#1d3a28;--practice-ink:#6ee79a;
+    color-scheme:dark;
+  }
+  p, ul, ol, td{color:#d4d4da;}
+  th{background:#24242a;color:var(--ink);}
+  a{color:#8ab4ff;}
+  .callout.tip .callout-label{color:#ff7a9c;}
+  .tag-card{background:#1b1b1f;}
+  .tag-name{color:#ff7a9c;}
+  .tag-role{color:#a1a1aa;}
+  .tag-why{color:#c4c4cc;}
+  .practice{border-color:#245a37;}
+  .practice .req-list,.practice .html-given,.practice summary,.practice .solution-body{background:#1b1b1f;border-color:#2c5a3d;color:#d4d4da;}
+  .practice .html-given{border-color:#4a4032;}
+  .practice summary{color:var(--practice-ink);}
+  .demo{background:#1b1b1f;}
+  .demo-title{color:#a1a1aa;}
+  .demo-css{color:#c4c4cc;background:#26262c;}
+  .step-list > li::before{color:#131316;}
+  code:not(pre code){background:#26262c;color:#ff9db6;}
+  kbd{background:#26262c;color:var(--ink);border-color:#44444c;}
+  hr,.divider{border-color:var(--line);}
+  footer.doc-footer{color:#8a8a92;}
 </style>
 </head>
 <body>
-
-<nav class="toc">
-  <div class="toc-header">
-    <div class="dots"><span></span><span></span><span></span></div>
-    <h1>CSS — 텍스트·폰트·배경</h1>
-    <p>글자와 배경을 다루는 법</p>
-  </div>
-  <ul>
-    <li><a class="section-link" href="#ch1">1. 텍스트 스타일링 기본</a></li>
-    <li><a href="#ch1-1">font-family</a></li>
-    <li><a href="#ch1-2">font-weight · font-style</a></li>
-    <li><a href="#ch1-3">text-align · text-decoration · text-transform</a></li>
-    <li><a href="#ch1-4">line-height · letter-spacing</a></li>
-    <li><a class="practice-link" href="#pr1">🛠 실습 1-1 — 인용구 스타일링</a></li>
-    <li><a class="practice-link" href="#pr1-2">🛠 실습 1-2 — 상품 정보 텍스트 꾸미기</a></li>
-    <li><a class="practice-link" href="#pr1-3">🛠 실습 1-3 — 메뉴 링크 스타일 바꾸기</a></li>
-
-    <li><a class="section-link" href="#ch2">2. 웹폰트 적용하기</a></li>
-    <li><a href="#ch2-1">시스템 폰트의 한계</a></li>
-    <li><a href="#ch2-2">구글 폰트 연결하기</a></li>
-    <li><a class="practice-link" href="#pr2">🛠 실습 2-1 — 구글 폰트로 제목 꾸미기</a></li>
-    <li><a class="practice-link" href="#pr2-2">🛠 실습 2-2 — 제목과 본문에 다른 폰트 쓰기</a></li>
-    <li><a class="practice-link" href="#pr2-3">🛠 실습 2-3 — 굵기까지 연결해서 확인하기</a></li>
-
-    <li><a class="section-link" href="#ch3">3. 배경(background) 스타일링</a></li>
-    <li><a href="#ch3-1">background-color</a></li>
-    <li><a href="#ch3-2">background-image</a></li>
-    <li><a href="#ch3-3">size · position · repeat</a></li>
-    <li><a class="practice-link" href="#pr3">🛠 실습 3-1 — 배경 이미지 다루기</a></li>
-    <li><a class="practice-link" href="#pr3-2">🛠 실습 3-2 — 그라데이션 카드 만들기</a></li>
-    <li><a class="practice-link" href="#pr3-3">🛠 실습 3-3 — 사진 위에 반투명 제목 띠 얹기</a></li>
-
-    <li><a class="section-link" href="#ch4">4. 실전 종합 — 히어로 배너</a></li>
-    <li><a class="practice-link" href="#pr4">🛠 실습 4-1 — 배너 완성하기</a></li>
-    <li><a class="practice-link" href="#pr4-2">🛠 실습 4-2 — 이벤트 배너 만들기</a></li>
-    <li><a class="practice-link" href="#pr4-3">🛠 실습 4-3 — 프로모션 띠 배너 만들기</a></li>
-  </ul>
-</nav>
 
 <main>
   <div class="doc-title">CSS — 텍스트·폰트·배경 스타일링</div>
